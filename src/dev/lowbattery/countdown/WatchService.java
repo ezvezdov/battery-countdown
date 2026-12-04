@@ -241,6 +241,10 @@ public class WatchService extends Service {
         long zeroCc = prefs.getLong("zeroCc", Long.MIN_VALUE);
 
         if (ccNow > 0) {
+            // Sanity check: a phone battery holds ~30-60 mAh per percent. If the reported level
+            // and the charge counter disagree wildly (e.g. a faked level via adb, or a glitchy
+            // fuel gauge), any estimate would be nonsense, so report "unknown" instead.
+            if (ccNow / (double) L > 200_000) return -1;
             double remUah;
             if (zeroCc != Long.MIN_VALUE && zeroCc >= 0 && zeroCc < ccNow + 500_000) {
                 remUah = ccNow - zeroCc;
