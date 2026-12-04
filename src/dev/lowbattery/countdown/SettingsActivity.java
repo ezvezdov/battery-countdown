@@ -50,19 +50,28 @@ public class SettingsActivity extends Activity {
         bp.bottomMargin = m.dp(8);
         root.addView(bar, bp);
 
-        root.addView(alertsCard(), lp(MATCH, WRAP, 0));
-        root.addView(languageCard(), lp(MATCH, WRAP, m.dp(12)));
+        root.addView(sectionHeader(getString(R.string.alerts_title), 0));
+        root.addView(alertsCard(), lp(MATCH, WRAP, m.dp(8)));
+        root.addView(sectionHeader(getString(R.string.language_title), m.dp(24)));
+        root.addView(languageCard(), lp(MATCH, WRAP, m.dp(8)));
     }
 
     private View alertsCard() {
-        LinearLayout c = m.sectionCard(getString(R.string.alerts_title), null);
+        LinearLayout c = m.card(m.surfaceContainer);
         setting(c, getString(R.string.warn_title), "warnLevel", 3, new int[]{2, 3, 5, 10},
-                v -> v + "%", v -> getString(R.string.warn_desc, v), m.dp(12));
+                v -> v + "%", v -> getString(R.string.warn_desc, v), 0);
         LinearLayout.LayoutParams dp = lp(MATCH, Math.max(1, m.dp(1)), m.dp(16));
         c.addView(m.divider(), dp);
         setting(c, getString(R.string.countdown_title), "countdownStart", 120, new int[]{30, 60, 120, 300},
                 this::duration, v -> getString(R.string.countdown_desc, duration(v)), m.dp(16));
         return c;
+    }
+
+    /** M3 list subheader: small primary-colored label above a group of settings. */
+    private TextView sectionHeader(String text, int top) {
+        TextView t = m.text(text, 14, "google-sans-text", 500, m.primary);
+        t.setPadding(m.dp(20), top, 0, 0);
+        return t;
     }
 
     private String duration(int sec) {
@@ -80,11 +89,10 @@ public class SettingsActivity extends Activity {
         parent.addView(m.titleMedium(title, m.onSurface), lp(MATCH, WRAP, top));
         TextView desc = m.bodyMedium("", m.onSurfaceVariant);
         parent.addView(desc, lp(MATCH, WRAP, m.dp(4)));
+        // Chips share the row equally, so long translations never get cut off.
         LinearLayout chips = new LinearLayout(this);
-        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
-        hs.setHorizontalScrollBarEnabled(false);
-        hs.addView(chips);
-        parent.addView(hs, lp(MATCH, WRAP, m.dp(12)));
+        chips.setBaselineAligned(false);
+        parent.addView(chips, lp(MATCH, WRAP, m.dp(12)));
 
         Runnable[] render = new Runnable[1];
         render[0] = () -> {
@@ -97,8 +105,12 @@ public class SettingsActivity extends Activity {
             boolean first = true;
             for (int v : values) {
                 TextView chip = m.filterChip(chipLabel.of(v), v == cur);
+                chip.setPadding(m.dp(4), 0, m.dp(4), 0);
+                chip.setSingleLine(false); // auto-size needs maxLines instead of singleLine
+                chip.setMaxLines(1);
+                chip.setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
                 chip.setOnClickListener(x -> { prefs.edit().putInt(key, v).apply(); render[0].run(); });
-                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(WRAP, m.dp(32));
+                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, m.dp(36), 1);
                 if (!first) cp.leftMargin = m.dp(8);
                 chips.addView(chip, cp);
                 first = false;
@@ -108,10 +120,12 @@ public class SettingsActivity extends Activity {
     }
 
     private View languageCard() {
-        LinearLayout c = m.sectionCard(getString(R.string.language_title), null);
+        LinearLayout c = m.card(m.surfaceContainer);
+        c.setPadding(m.dp(20), m.dp(8), m.dp(20), m.dp(8));
         String cur = Lang.current(this);
         java.util.Locale ui = getResources().getConfiguration().getLocales().get(0);
-        java.util.Locale sys = android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0);
+        // The phone's own language (not the app's per-app override).
+        java.util.Locale sys = getSystemService(android.app.LocaleManager.class).getSystemLocales().get(0);
         for (int i = 0; i < Lang.TAGS.length; i++) {
             String tag = Lang.TAGS[i];
             String headline, supporting;
@@ -123,7 +137,7 @@ public class SettingsActivity extends Activity {
                 supporting = cap(java.util.Locale.forLanguageTag(tag).getDisplayLanguage(ui)); // e.g. "Czech"
                 if (supporting.equalsIgnoreCase(headline)) supporting = null;
             }
-            LinearLayout.LayoutParams p = lp(MATCH, WRAP, i == 0 ? m.dp(8) : 0);
+            LinearLayout.LayoutParams p = lp(MATCH, WRAP, 0);
             p.leftMargin = -m.dp(12);
             p.rightMargin = -m.dp(12);
             c.addView(langOption(tag, headline, supporting, cur), p);
