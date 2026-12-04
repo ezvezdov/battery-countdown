@@ -18,8 +18,6 @@
     <string name="perm_fullscreen">Full-screen notifications</string>
     <string name="perms_grant">Grant permissions</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_warn" formatted="false">Warn at battery level, %</string>
-    <string name="settings_countdown">Start the countdown this many seconds before shutdown</string>
     <string name="language_title">Language</string>
     <string name="language_system">System default</string>
     <string name="diag_title">Diagnostics</string>

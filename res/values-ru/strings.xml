@@ -17,8 +17,6 @@
     <string name="perm_fullscreen">Полноэкранные уведомления</string>
     <string name="perms_grant">Выдать разрешения</string>
     <string name="settings_title">Настройки</string>
-    <string name="settings_warn" formatted="false">Предупреждать при заряде, %</string>
-    <string name="settings_countdown">Начинать отсчёт за столько секунд до выключения</string>
     <string name="language_title">Язык</string>
     <string name="language_system">Как в системе</string>
     <string name="diag_title">Диагностика</string>

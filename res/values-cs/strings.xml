@@ -17,8 +17,6 @@
     <string name="perm_fullscreen">Oznámení na celou obrazovku</string>
     <string name="perms_grant">Udělit oprávnění</string>
     <string name="settings_title">Nastavení</string>
-    <string name="settings_warn" formatted="false">Upozornit při nabití, %</string>
-    <string name="settings_countdown">Spustit odpočet tolik sekund před vypnutím</string>
     <string name="language_title">Jazyk</string>
     <string name="language_system">Podle systému</string>
     <string name="diag_title">Diagnostika</string>

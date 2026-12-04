@@ -8,7 +8,6 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
-import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -21,7 +20,6 @@ import static dev.lowbattery.countdown.M3.lp;
 public class SettingsActivity extends Activity {
     private SharedPreferences prefs;
     private M3 m;
-    private EditText warnEdit, cdEdit;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -58,47 +56,55 @@ public class SettingsActivity extends Activity {
 
     private View alertsCard() {
         LinearLayout c = m.sectionCard(getString(R.string.alerts_title), null);
-        warnEdit = numberRow(c, getString(R.string.settings_warn), "warnLevel", 3, 1, 50, m.dp(12));
-        cdEdit = numberRow(c, getString(R.string.settings_countdown), "countdownStart", 120, 10, 3600, m.dp(8));
+        setting(c, getString(R.string.warn_title), "warnLevel", 3, new int[]{2, 3, 5, 10},
+                v -> v + "%", v -> getString(R.string.warn_desc, v), m.dp(12));
+        LinearLayout.LayoutParams dp = lp(MATCH, Math.max(1, m.dp(1)), m.dp(16));
+        c.addView(m.divider(), dp);
+        setting(c, getString(R.string.countdown_title), "countdownStart", 120, new int[]{30, 60, 120, 300},
+                this::duration, v -> getString(R.string.countdown_desc, duration(v)), m.dp(16));
         return c;
     }
 
+    private String duration(int sec) {
+        return sec < 60 ? getString(R.string.seconds_fmt, sec) : getString(R.string.minutes_fmt, sec / 60);
+    }
+
+    interface Label { String of(int v); }
+
     /**
-     * Label on the left, compact outlined field on the right. Saves as soon as the value is
-     * valid (no Save button); on leaving the field an out-of-range value is clamped.
+     * One setting: headline, a sentence explaining the current choice, and a row of preset
+     * chips. Picking a chip saves immediately and updates the explanation.
      */
-    private EditText numberRow(LinearLayout parent, String label, String key, int def, int min, int max, int top) {
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        TextView t = m.bodyLarge(label, m.onSurface);
-        t.setPadding(0, 0, m.dp(16), 0);
-        row.addView(t, new LinearLayout.LayoutParams(0, WRAP, 1));
-        EditText e = m.outlinedField(prefs.getInt(key, def));
-        e.setGravity(Gravity.CENTER);
-        e.setPadding(m.dp(8), m.dp(12), m.dp(8), m.dp(12));
-        e.setSelectAllOnFocus(true);
-        row.addView(e, new LinearLayout.LayoutParams(m.dp(88), WRAP));
-        e.addTextChangedListener(new android.text.TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
-            public void onTextChanged(CharSequence s, int a, int b, int c) {}
-            public void afterTextChanged(android.text.Editable s) {
-                try {
-                    int v = Integer.parseInt(s.toString().trim());
-                    if (v >= min && v <= max) prefs.edit().putInt(key, v).apply();
-                } catch (NumberFormatException ignored) {}
+    private void setting(LinearLayout parent, String title, String key, int def, int[] presets,
+                         Label chipLabel, Label explain, int top) {
+        parent.addView(m.titleMedium(title, m.onSurface), lp(MATCH, WRAP, top));
+        TextView desc = m.bodyMedium("", m.onSurfaceVariant);
+        parent.addView(desc, lp(MATCH, WRAP, m.dp(4)));
+        LinearLayout chips = new LinearLayout(this);
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.addView(chips);
+        parent.addView(hs, lp(MATCH, WRAP, m.dp(12)));
+
+        Runnable[] render = new Runnable[1];
+        render[0] = () -> {
+            int cur = prefs.getInt(key, def);
+            desc.setText(explain.of(cur));
+            chips.removeAllViews();
+            java.util.TreeSet<Integer> values = new java.util.TreeSet<>();
+            for (int v : presets) values.add(v);
+            values.add(cur); // keep a custom older value visible
+            boolean first = true;
+            for (int v : values) {
+                TextView chip = m.filterChip(chipLabel.of(v), v == cur);
+                chip.setOnClickListener(x -> { prefs.edit().putInt(key, v).apply(); render[0].run(); });
+                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(WRAP, m.dp(32));
+                if (!first) cp.leftMargin = m.dp(8);
+                chips.addView(chip, cp);
+                first = false;
             }
-        });
-        e.setOnFocusChangeListener((v, has) -> {
-            if (has) return;
-            int val;
-            try { val = Integer.parseInt(e.getText().toString().trim()); }
-            catch (NumberFormatException ex) { val = prefs.getInt(key, def); }
-            val = Math.max(min, Math.min(max, val));
-            prefs.edit().putInt(key, val).apply();
-            e.setText(String.valueOf(val));
-        });
-        parent.addView(row, lp(MATCH, WRAP, top));
-        return e;
+        };
+        render[0].run();
     }
 
     private View languageCard() {

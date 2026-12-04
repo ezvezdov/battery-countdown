@@ -17,8 +17,6 @@
     <string name="perm_fullscreen">Поўнаэкранныя апавяшчэнні</string>
     <string name="perms_grant">Даць дазволы</string>
     <string name="settings_title">Налады</string>
-    <string name="settings_warn" formatted="false">Папярэджваць пры зарадзе, %</string>
-    <string name="settings_countdown">Пачынаць адлік за столькі секунд да выключэння</string>
     <string name="language_title">Мова</string>
     <string name="language_system">Як у сістэме</string>
     <string name="diag_title">Дыягностыка</string>
