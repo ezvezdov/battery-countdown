@@ -23,7 +23,7 @@ echo "== javac"
   -classpath "$ANDROID_JAR" -d build/classes $(find src build/gen -name '*.java')
 
 echo "== d8"
-"$BT/d8" --min-api 29 --release --lib "$ANDROID_JAR" --output build/dex $(find build/classes -name '*.class')
+"$BT/d8" --min-api 30 --release --lib "$ANDROID_JAR" --output build/dex $(find build/classes -name '*.class')
 (cd build/dex && zip -q -j ../unsigned.apk classes.dex)
 
 echo "== zipalign"
