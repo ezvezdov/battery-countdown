@@ -219,6 +219,30 @@ final class M3 {
         return c;
     }
 
+    /** M3 filter chip: 32dp tall, 8dp corners; selected = secondary container with a check mark. */
+    TextView filterChip(String label, boolean selected) {
+        TextView t = text((selected ? "✓  " : "") + label, 14, "google-sans-text", 500,
+                selected ? onSecondaryContainer : onSurfaceVariant);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        t.setPadding(dp(selected ? 12 : 16), 0, dp(16), 0);
+        t.setMinHeight(dp(32));
+        GradientDrawable bg = shape(selected ? secondaryContainer : Color.TRANSPARENT, 8);
+        if (!selected) bg.setStroke(dp(1), outlineVariant);
+        t.setBackground(ripple(bg, onSurface, 8));
+        t.setClickable(true);
+        t.setFocusable(true);
+        return t;
+    }
+
+    /** M3 divider: 1dp outline-variant line. */
+    View divider() {
+        View v = new View(c);
+        v.setBackgroundColor(outlineVariant);
+        v.setLayoutParams(new LinearLayout.LayoutParams(MATCH, Math.max(1, dp(1))));
+        return v;
+    }
+
     /** M3 standard icon button: 48dp touch target, 24dp icon, circular state layer. */
     android.widget.ImageButton iconButton(int drawableRes, String description) {
         android.widget.ImageButton b = new android.widget.ImageButton(c);
