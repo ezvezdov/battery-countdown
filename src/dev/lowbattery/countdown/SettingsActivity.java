@@ -192,9 +192,8 @@ public class SettingsActivity extends Activity {
                 headline = getString(R.string.language_system);
                 supporting = cap(sys.getDisplayLanguage(ui));      // e.g. "English"
             } else {
-                headline = Lang.NATIVE_NAMES[i];
-                supporting = cap(java.util.Locale.forLanguageTag(tag).getDisplayLanguage(ui)); // e.g. "Czech"
-                if (supporting.equalsIgnoreCase(headline)) supporting = null;
+                headline = Lang.NATIVE_NAMES[i]; // native name only, no translation underneath
+                supporting = null;
             }
             LinearLayout.LayoutParams p = lp(MATCH, WRAP, 0);
             p.leftMargin = -m.dp(12);
