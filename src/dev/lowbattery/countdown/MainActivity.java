@@ -90,15 +90,22 @@ public class MainActivity extends Activity {
 
     private View testCard() {
         LinearLayout c = m.sectionCard(getString(R.string.test_title), getString(R.string.test_desc));
-        Button t1 = m.filledButton(getString(R.string.test_now));
+        // Two buttons side by side keep the card short.
+        LinearLayout row = new LinearLayout(this);
+        Button t1 = m.filledButton(getString(R.string.test_now_short));
+        t1.setPadding(m.dp(16), 0, m.dp(16), 0);
         t1.setOnClickListener(v -> WatchService.send(this, WatchService.ACTION_TEST));
-        c.addView(t1, lp(MATCH, WRAP, m.dp(16)));
-        Button t2 = m.tonalButton(getString(R.string.test_delayed));
+        row.addView(t1, new LinearLayout.LayoutParams(0, WRAP, 1));
+        Button t2 = m.tonalButton(getString(R.string.test_delayed_short));
+        t2.setPadding(m.dp(16), 0, m.dp(16), 0);
         t2.setOnClickListener(v -> {
             WatchService.send(this, WatchService.ACTION_TEST_DELAYED);
             Toast.makeText(this, R.string.test_delayed_toast, Toast.LENGTH_LONG).show();
         });
-        c.addView(t2, lp(MATCH, WRAP, m.dp(8)));
+        LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(0, WRAP, 1);
+        p2.leftMargin = m.dp(8);
+        row.addView(t2, p2);
+        c.addView(row, lp(MATCH, WRAP, m.dp(16)));
         return c;
     }
 

@@ -9,8 +9,6 @@
     <string name="alert_minutes_left">≈ %d րոպե մինչև անջատումը</string>
     <string name="test_title">Ստուգում</string>
     <string name="test_desc">Ցույց կտա հետհաշվարկի էկրանը 30 վայրկյանով։ Երկրորդ թեստի համար կողպիր հեռախոսը սեղմելուց անմիջապես հետո։</string>
-    <string name="test_now">Թեստ՝ 30 վայրկյան հետհաշվարկ</string>
-    <string name="test_delayed">Թեստ 15 վայրկյանից</string>
     <string name="test_delayed_toast">Կողպիր էկրանը — 15 վ հետո կհայտնվի հետհաշվարկը</string>
     <string name="perms_title">Թույլտվություններ</string>
     <string name="perm_notifications">Ծանուցումներ</string>
@@ -50,4 +48,6 @@
     <string name="channel_alert">Շուտով կանջատվի</string>
     <string name="alerts_title">Զգուշացումներ</string>
     <string name="back">Հետ</string>
+    <string name="test_now_short">Թեստ</string>
+    <string name="test_delayed_short">Թեստ 15 վ-ից</string>
 </resources>

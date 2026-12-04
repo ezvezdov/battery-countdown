@@ -9,8 +9,6 @@
     <string name="alert_minutes_left">≈ %d хв до вимкнення</string>
     <string name="test_title">Перевірка</string>
     <string name="test_desc">Покаже екран відліку на 30 секунд. Для другого тесту заблокуй телефон одразу після натискання.</string>
-    <string name="test_now">Тест: відлік 30 секунд</string>
-    <string name="test_delayed">Тест через 15 секунд</string>
     <string name="test_delayed_toast">Заблокуй екран — через 15 с з\'явиться відлік</string>
     <string name="perms_title">Дозволи</string>
     <string name="perm_notifications">Сповіщення</string>
@@ -50,4 +48,6 @@
     <string name="channel_alert">Скоро вимкнеться</string>
     <string name="alerts_title">Попередження</string>
     <string name="back">Назад</string>
+    <string name="test_now_short">Тест</string>
+    <string name="test_delayed_short">Тест через 15 с</string>
 </resources>

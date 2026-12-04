@@ -9,8 +9,6 @@
     <string name="alert_minutes_left">≈ %d min do vypnutí</string>
     <string name="test_title">Vyzkoušet</string>
     <string name="test_desc">Zobrazí obrazovku odpočtu na 30 sekund. U druhého testu zamkni telefon hned po klepnutí.</string>
-    <string name="test_now">Test: odpočet 30 sekund</string>
-    <string name="test_delayed">Test za 15 sekund</string>
     <string name="test_delayed_toast">Zamkni obrazovku — odpočet se objeví za 15 s</string>
     <string name="perms_title">Oprávnění</string>
     <string name="perm_notifications">Oznámení</string>
@@ -50,4 +48,6 @@
     <string name="channel_alert">Brzy se vypne</string>
     <string name="alerts_title">Upozornění</string>
     <string name="back">Zpět</string>
+    <string name="test_now_short">Test</string>
+    <string name="test_delayed_short">Test za 15 s</string>
 </resources>

@@ -9,8 +9,6 @@
     <string name="alert_minutes_left">≈ %d хв да выключэння</string>
     <string name="test_title">Праверка</string>
     <string name="test_desc">Пакажа экран адліку на 30 секунд. Для другога тэсту заблакуй тэлефон адразу пасля націску.</string>
-    <string name="test_now">Тэст: адлік 30 секунд</string>
-    <string name="test_delayed">Тэст праз 15 секунд</string>
     <string name="test_delayed_toast">Заблакуй экран — праз 15 с з\'явіцца адлік</string>
     <string name="perms_title">Дазволы</string>
     <string name="perm_notifications">Апавяшчэнні</string>
@@ -50,4 +48,6 @@
     <string name="channel_alert">Хутка выключыцца</string>
     <string name="alerts_title">Папярэджанні</string>
     <string name="back">Назад</string>
+    <string name="test_now_short">Тэст</string>
+    <string name="test_delayed_short">Тэст праз 15 с</string>
 </resources>
