@@ -35,7 +35,8 @@ public class MainActivity extends Activity {
     private M3.Progress heroBar;
     private final TextView[] permIcon = new TextView[4];
     private Button permBtn;
-    private View permCard;
+    private View permCard, testCard, diagCard;
+    private final View[] permRow = new View[4];
 
     @Override
     protected void onCreate(Bundle b) {
@@ -62,10 +63,12 @@ public class MainActivity extends Activity {
         root.addView(bar, bp);
 
         root.addView(hero(), lp(MATCH, WRAP, 0));
-        root.addView(testCard(), lp(MATCH, WRAP, m.dp(12)));
+        testCard = testCard();
+        root.addView(testCard, lp(MATCH, WRAP, m.dp(12)));
         permCard = permCard();
         root.addView(permCard, lp(MATCH, WRAP, m.dp(12)));
-        root.addView(diagCard(), lp(MATCH, WRAP, m.dp(12)));
+        diagCard = diagCard();
+        root.addView(diagCard, lp(MATCH, WRAP, m.dp(12)));
 
         WatchService.start(this);
     }
@@ -123,6 +126,7 @@ public class MainActivity extends Activity {
             icon.setGravity(Gravity.CENTER);
             row.addView(icon, new LinearLayout.LayoutParams(m.dp(28), m.dp(28)));
             permIcon[i] = icon;
+            permRow[i] = row;
             c.addView(row, lp(MATCH, WRAP, i == 0 ? m.dp(8) : 0));
         }
         permBtn = m.filledButton(getString(R.string.perms_grant));
@@ -208,8 +212,13 @@ public class MainActivity extends Activity {
                 permIcon[i].setBackground(m.shape(st[i] ? m.primary : m.error, 100));
                 all &= st[i];
             }
-            // Only bother the user with permissions when something is missing.
+            // Only bother the user with permissions when something is missing, and then list
+            // just the missing ones. Test/diagnostics are useless until everything is granted,
+            // so they make room for the permissions card (everything fits without scrolling).
+            for (int i = 0; i < st.length; i++) permRow[i].setVisibility(st[i] ? View.GONE : View.VISIBLE);
             permCard.setVisibility(all ? View.GONE : View.VISIBLE);
+            testCard.setVisibility(all ? View.VISIBLE : View.GONE);
+            diagCard.setVisibility(all ? View.VISIBLE : View.GONE);
 
             BatteryManager bm = getSystemService(BatteryManager.class);
             long cc = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
