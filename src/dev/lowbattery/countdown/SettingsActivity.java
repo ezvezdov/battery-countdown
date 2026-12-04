@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -58,12 +59,12 @@ public class SettingsActivity extends Activity {
 
     private View alertsCard() {
         LinearLayout c = m.card(m.surfaceContainer);
-        setting(c, getString(R.string.warn_title), "warnLevel", 3, new int[]{2, 3, 5, 10},
-                v -> v + "%", v -> getString(R.string.warn_desc, v), 0);
+        setting(c, getString(R.string.warn_title), "warnLevel", 3, new int[]{2, 3, 5, 10}, 1, 50,
+                getString(R.string.unit_percent), v -> v + "%", v -> getString(R.string.warn_desc, v), 0);
         LinearLayout.LayoutParams dp = lp(MATCH, Math.max(1, m.dp(1)), m.dp(16));
         c.addView(m.divider(), dp);
-        setting(c, getString(R.string.countdown_title), "countdownStart", 120, new int[]{30, 60, 120, 300},
-                this::duration, v -> getString(R.string.countdown_desc, duration(v)), m.dp(16));
+        setting(c, getString(R.string.countdown_title), "countdownStart", 120, new int[]{30, 60, 120, 300}, 10, 3600,
+                getString(R.string.unit_seconds), this::duration, v -> getString(R.string.countdown_desc, duration(v)), m.dp(16));
         return c;
     }
 
@@ -85,7 +86,7 @@ public class SettingsActivity extends Activity {
      * chips. Picking a chip saves immediately and updates the explanation.
      */
     private void setting(LinearLayout parent, String title, String key, int def, int[] presets,
-                         Label chipLabel, Label explain, int top) {
+                         int min, int max, String unit, Label chipLabel, Label explain, int top) {
         parent.addView(m.titleMedium(title, m.onSurface), lp(MATCH, WRAP, top));
         TextView desc = m.bodyMedium("", m.onSurfaceVariant);
         parent.addView(desc, lp(MATCH, WRAP, m.dp(4)));
@@ -93,15 +94,34 @@ public class SettingsActivity extends Activity {
         LinearLayout chips = new LinearLayout(this);
         chips.setBaselineAligned(false);
         parent.addView(chips, lp(MATCH, WRAP, m.dp(12)));
+        // Manual entry: a text button under the chips; it turns into a highlighted
+        // "Custom: 7%" button when the current value is not one of the presets.
+        android.widget.Button manual = new android.widget.Button(this);
+        manual.setAllCaps(false);
+        manual.setStateListAnimator(null);
+        manual.setTextSize(14);
+        manual.setTypeface(M3.font("google-sans-text", 500));
+        manual.setMinHeight(m.dp(40));
+        manual.setMinimumHeight(m.dp(40));
+        manual.setPadding(m.dp(12), 0, m.dp(16), 0);
+        LinearLayout.LayoutParams mp = lp(WRAP, m.dp(40), m.dp(8));
+        mp.leftMargin = -m.dp(4);
+        parent.addView(manual, mp);
 
         Runnable[] render = new Runnable[1];
         render[0] = () -> {
             int cur = prefs.getInt(key, def);
             desc.setText(explain.of(cur));
+            boolean custom = true;
+            for (int pv : presets) if (pv == cur) custom = false;
+            manual.setText(custom ? "✎  " + getString(R.string.custom_selected, chipLabel.of(cur))
+                                  : "✎  " + getString(R.string.custom_enter));
+            manual.setTextColor(custom ? m.onSecondaryContainer : m.primary);
+            manual.setBackground(m.ripple(m.shape(custom ? m.secondaryContainer : Color.TRANSPARENT, 100),
+                    m.primary, 100));
             chips.removeAllViews();
             java.util.TreeSet<Integer> values = new java.util.TreeSet<>();
             for (int v : presets) values.add(v);
-            values.add(cur); // keep a custom older value visible
             boolean first = true;
             for (int v : values) {
                 TextView chip = m.filterChip(chipLabel.of(v), v == cur);
@@ -116,7 +136,46 @@ public class SettingsActivity extends Activity {
                 first = false;
             }
         };
+        manual.setOnClickListener(v -> askValue(title, prefs.getInt(key, def), min, max, unit, val -> {
+            prefs.edit().putInt(key, val).apply();
+            render[0].run();
+        }));
         render[0].run();
+    }
+
+    interface IntSink { void put(int v); }
+
+    /** M3-style dialog with a number field; the value is clamped to [min, max]. */
+    private void askValue(String title, int current, int min, int max, String unit, IntSink sink) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(m.dp(24), m.dp(8), m.dp(24), 0);
+        EditText e = m.outlinedField(current);
+        e.setSelectAllOnFocus(true);
+        e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        box.addView(e, lp(MATCH, WRAP, 0));
+        TextView help = m.bodyMedium(getString(R.string.custom_range, min, max) + " " + unit, m.onSurfaceVariant);
+        help.setPadding(m.dp(16), 0, 0, 0);
+        box.addView(help, lp(MATCH, WRAP, m.dp(6)));
+
+        Runnable apply = () -> {
+            try {
+                int v = Integer.parseInt(e.getText().toString().trim());
+                sink.put(Math.max(min, Math.min(max, v)));
+            } catch (NumberFormatException ignored) {}
+        };
+        android.app.AlertDialog d = new android.app.AlertDialog.Builder(this, m.dark
+                ? android.R.style.Theme_DeviceDefault_Dialog_Alert
+                : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+                .setTitle(title)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok, (di, w) -> apply.run())
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        e.setOnEditorActionListener((v, action, ev) -> { apply.run(); d.dismiss(); return true; });
+        d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        d.show();
+        e.requestFocus();
     }
 
     private View languageCard() {
