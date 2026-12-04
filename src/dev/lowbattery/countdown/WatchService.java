@@ -400,7 +400,7 @@ public class WatchService extends Service {
                 ? getString(R.string.notif_off_in, fmt(displaySec))
                 : getString(R.string.notif_low, level);
         Notification.Builder b = new Notification.Builder(this, CH_ALERT)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_low_battery)
+                .setSmallIcon(R.drawable.ic_stat_countdown)
                 .setContentTitle(title)
                 .setContentText(getString(R.string.notif_plug_hint))
                 .setCategory(Notification.CATEGORY_ALARM)
@@ -445,7 +445,7 @@ public class WatchService extends Service {
                 new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CH_STATUS)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_low_battery)
+                .setSmallIcon(R.drawable.ic_stat_countdown)
                 .setContentTitle("Battery Countdown")
                 .setContentText(text)
                 .setOngoing(true)

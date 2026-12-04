@@ -1,0 +1,15 @@
+<!-- Status-bar version of the app icon (white silhouette, 24dp). Same paths as the launcher foreground. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="62" android:viewportHeight="62">
+    <group android:translateX="-23" android:translateY="-23">
+        <path android:pathData="M54,26 A28,28 0 1,1 29.75,40"
+            android:strokeColor="#FFFFFF" android:strokeWidth="6.5" android:strokeLineCap="round" />
+        <path android:pathData="M48,41 h12 a3,3 0 0 1 3,3 v22 a3,3 0 0 1 -3,3 h-12 a3,3 0 0 1 -3,-3 v-22 a3,3 0 0 1 3,-3 z"
+            android:strokeColor="#FFFFFF" android:strokeWidth="4.5" />
+        <path android:pathData="M50.5,37 h7 a1.5,1.5 0 0 1 1.5,1.5 v2.5 h-10 v-2.5 a1.5,1.5 0 0 1 1.5,-1.5 z"
+            android:fillColor="#FFFFFF" />
+        <path android:pathData="M49.5,61 h9 v4 a1,1 0 0 1 -1,1 h-7 a1,1 0 0 1 -1,-1 z"
+            android:fillColor="#FFFFFF" />
+    </group>
+</vector>
