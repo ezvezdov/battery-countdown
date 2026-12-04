@@ -161,9 +161,11 @@ public class AlertActivity extends Activity {
                 title.setText(R.string.alert_low_title);
                 big.setText(s.level + "%");
                 bar.set(s.level / 100f);
-                sub.setText(s.estimateSec >= 0
+                // An estimate of many hours (e.g. screen off, tiny current) is not useful here.
+                boolean useful = s.estimateSec >= 0 && s.estimateSec <= 12 * 3600;
+                sub.setText(useful
                         ? getString(R.string.alert_charge) + "\n"
-                          + getString(R.string.alert_minutes_left, Math.round(s.estimateSec / 60))
+                          + getString(R.string.alert_time_left, WatchService.humanDuration(AlertActivity.this, s.estimateSec))
                         : getString(R.string.alert_charge));
             }
             h.postDelayed(this, 250);

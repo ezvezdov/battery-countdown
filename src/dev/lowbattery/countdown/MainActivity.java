@@ -182,10 +182,7 @@ public class MainActivity extends Activity {
     }
 
     private String minutes(double sec) {
-        long min = Math.round(sec / 60);
-        if (min < 1) return getString(R.string.less_than_minute);
-        if (min < 60) return getString(R.string.minutes_fmt, min);
-        return getString(R.string.hours_fmt, min / 60, min % 60);
+        return WatchService.humanDuration(this, sec);
     }
 
     private final Runnable refresh = new Runnable() {

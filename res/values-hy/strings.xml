@@ -6,7 +6,7 @@
     <string name="alert_now">հիմա</string>
     <string name="alert_charge">Միացրու հեռախոսը լիցքավորման</string>
     <string name="alert_low_title">Մարտկոցը գրեթե լիցքաթափված է</string>
-    <string name="alert_minutes_left">≈ %d րոպե մինչև անջատումը</string>
+    <string name="alert_time_left">≈ %s մինչև անջատումը</string>
     <string name="test_title">Ստուգում</string>
     <string name="test_desc">Ցույց կտա հետհաշվարկի էկրանը 30 վայրկյանով։ Երկրորդ թեստի համար կողպիր հեռախոսը սեղմելուց անմիջապես հետո։</string>
     <string name="test_delayed_toast">Կողպիր էկրանը — 15 վ հետո կհայտնվի հետհաշվարկը</string>

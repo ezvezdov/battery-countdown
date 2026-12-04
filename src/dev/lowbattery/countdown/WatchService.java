@@ -385,6 +385,14 @@ public class WatchService extends Service {
         postAlertNotification();
     }
 
+    /** "less than a minute" / "25 min" / "1 h 40 min", localized. */
+    static String humanDuration(Context c, double sec) {
+        long min = Math.round(sec / 60);
+        if (min < 1) return c.getString(R.string.less_than_minute);
+        if (min < 60) return c.getString(R.string.minutes_fmt, min);
+        return c.getString(R.string.hours_fmt, min / 60, min % 60);
+    }
+
     static String fmt(double sec) {
         int s = (int) Math.ceil(Math.max(0, sec));
         return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
