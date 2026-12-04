@@ -47,4 +47,9 @@
     <string name="back">Назад</string>
     <string name="test_now_short">Тест</string>
     <string name="test_delayed_short">Тест через 15 с</string>
+    <string name="warn_title">Уровень предупреждения</string>
+    <string name="warn_desc">Полноэкранное предупреждение, когда заряд упадёт до %d%%</string>
+    <string name="countdown_title">Обратный отсчёт</string>
+    <string name="countdown_desc">Начать отсчёт за %s до выключения</string>
+    <string name="seconds_fmt">%d с</string>
 </resources>

@@ -47,4 +47,9 @@
     <string name="back">Zpět</string>
     <string name="test_now_short">Test</string>
     <string name="test_delayed_short">Test za 15 s</string>
+    <string name="warn_title">Úroveň upozornění</string>
+    <string name="warn_desc">Upozornění na celou obrazovku, když baterie klesne na %d %%</string>
+    <string name="countdown_title">Odpočet</string>
+    <string name="countdown_desc">Začít odpočítávat %s před vypnutím</string>
+    <string name="seconds_fmt">%d s</string>
 </resources>

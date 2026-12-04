@@ -48,4 +48,9 @@
     <string name="back">Back</string>
     <string name="test_now_short">Test now</string>
     <string name="test_delayed_short">Test in 15 s</string>
+    <string name="warn_title">Warning level</string>
+    <string name="warn_desc">Full-screen warning when the battery drops to %d%%</string>
+    <string name="countdown_title">Countdown</string>
+    <string name="countdown_desc">Start counting down %s before the phone turns off</string>
+    <string name="seconds_fmt">%d s</string>
 </resources>

@@ -47,4 +47,9 @@
     <string name="back">Назад</string>
     <string name="test_now_short">Тэст</string>
     <string name="test_delayed_short">Тэст праз 15 с</string>
+    <string name="warn_title">Узровень папярэджання</string>
+    <string name="warn_desc">Поўнаэкраннае папярэджанне, калі зарад упадзе да %d%%</string>
+    <string name="countdown_title">Зваротны адлік</string>
+    <string name="countdown_desc">Пачаць адлік за %s да выключэння</string>
+    <string name="seconds_fmt">%d с</string>
 </resources>

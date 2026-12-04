@@ -47,4 +47,9 @@
     <string name="back">Հետ</string>
     <string name="test_now_short">Թեստ</string>
     <string name="test_delayed_short">Թեստ 15 վ-ից</string>
+    <string name="warn_title">Զգուշացման մակարդակ</string>
+    <string name="warn_desc">Ամբողջ էկրանով զգուշացում, երբ լիցքը իջնի մինչև %d%%</string>
+    <string name="countdown_title">Հետհաշվարկ</string>
+    <string name="countdown_desc">Սկսել հետհաշվարկը անջատումից %s առաջ</string>
+    <string name="seconds_fmt">%d վ</string>
 </resources>
