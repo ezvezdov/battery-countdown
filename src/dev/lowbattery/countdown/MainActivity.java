@@ -17,12 +17,8 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
-import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -39,7 +35,7 @@ public class MainActivity extends Activity {
     private M3.Progress heroBar;
     private final TextView[] permIcon = new TextView[4];
     private Button permBtn;
-    private EditText warnEdit, cdEdit;
+    private View permCard;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -48,51 +44,29 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences(WatchService.PREFS, MODE_PRIVATE);
         m = new M3(this);
 
-        getWindow().getDecorView().setBackgroundColor(m.surface);
-        if (Build.VERSION.SDK_INT >= 30) {
-            int light = m.dark ? 0 : WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            getWindow().getInsetsController().setSystemBarsAppearance(light,
-                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-        }
+        LinearLayout root = m.setupScreen(this);
 
-        // Edge-to-edge: content scrolls behind the transparent gesture bar (no band at the bottom),
-        // while a surface-colored scrim keeps it from showing under the status bar.
-        getWindow().setNavigationBarContrastEnforced(false);
-        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
-        frame.setBackgroundColor(m.surface);
-        ScrollView sv = new ScrollView(this);
-        sv.setClipToPadding(false);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        sv.addView(root);
-        View statusScrim = new View(this);
-        statusScrim.setBackgroundColor(m.surface);
-        frame.addView(sv, new android.widget.FrameLayout.LayoutParams(MATCH, MATCH));
-        frame.addView(statusScrim, new android.widget.FrameLayout.LayoutParams(MATCH, 0));
-        int side = m.dp(16);
-        frame.setOnApplyWindowInsetsListener((v, insets) -> {
-            android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
-            sv.setPadding(side, i.top, side, i.bottom + side);
-            statusScrim.getLayoutParams().height = i.top;
-            statusScrim.requestLayout();
-            return WindowInsets.CONSUMED;
-        });
+        // M3 large top app bar: action row (settings in the top-right corner) + headline
+        LinearLayout actions = new LinearLayout(this);
+        actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        actions.setMinimumHeight(m.dp(64));
+        android.widget.ImageButton gear = m.iconButton(R.drawable.ic_settings, getString(R.string.settings_title));
+        gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        actions.addView(gear);
+        LinearLayout.LayoutParams ap = lp(MATCH, WRAP, 0);
+        ap.rightMargin = -m.dp(4);
+        root.addView(actions, ap);
 
-        // Large top app bar
         TextView title = m.headlineMedium(getString(R.string.app_name), m.onSurface);
-        title.setPadding(m.dp(8), m.dp(40), 0, m.dp(20));
+        title.setPadding(m.dp(8), m.dp(4), 0, m.dp(20));
         root.addView(title);
 
         root.addView(hero(), lp(MATCH, WRAP, 0));
         root.addView(testCard(), lp(MATCH, WRAP, m.dp(12)));
-        root.addView(permCard(), lp(MATCH, WRAP, m.dp(12)));
-        root.addView(settingsCard(), lp(MATCH, WRAP, m.dp(12)));
-        root.addView(languageCard(), lp(MATCH, WRAP, m.dp(12)));
+        permCard = permCard();
+        root.addView(permCard, lp(MATCH, WRAP, m.dp(12)));
         root.addView(diagCard(), lp(MATCH, WRAP, m.dp(12)));
 
-        setContentView(frame);
         WatchService.start(this);
     }
 
@@ -114,15 +88,8 @@ public class MainActivity extends Activity {
         return c;
     }
 
-    private LinearLayout sectionCard(String title, String subtitle) {
-        LinearLayout c = m.card(m.surfaceContainer);
-        c.addView(m.titleMedium(title, m.onSurface));
-        if (subtitle != null) c.addView(m.bodyMedium(subtitle, m.onSurfaceVariant), lp(MATCH, WRAP, m.dp(4)));
-        return c;
-    }
-
     private View testCard() {
-        LinearLayout c = sectionCard(getString(R.string.test_title), getString(R.string.test_desc));
+        LinearLayout c = m.sectionCard(getString(R.string.test_title), getString(R.string.test_desc));
         Button t1 = m.filledButton(getString(R.string.test_now));
         t1.setOnClickListener(v -> WatchService.send(this, WatchService.ACTION_TEST));
         c.addView(t1, lp(MATCH, WRAP, m.dp(16)));
@@ -136,7 +103,7 @@ public class MainActivity extends Activity {
     }
 
     private View permCard() {
-        LinearLayout c = sectionCard(getString(R.string.perms_title), null);
+        LinearLayout c = m.sectionCard(getString(R.string.perms_title), null);
         String[] names = {getString(R.string.perm_notifications), getString(R.string.perm_overlay),
                 getString(R.string.perm_battery), getString(R.string.perm_fullscreen)};
         for (int i = 0; i < names.length; i++) {
@@ -157,70 +124,14 @@ public class MainActivity extends Activity {
         return c;
     }
 
-    private View settingsCard() {
-        LinearLayout c = sectionCard(getString(R.string.settings_title), null);
-        c.addView(m.bodyMedium(getString(R.string.settings_warn), m.onSurfaceVariant), lp(MATCH, WRAP, m.dp(16)));
-        warnEdit = m.outlinedField(prefs.getInt("warnLevel", 3));
-        c.addView(warnEdit, lp(MATCH, WRAP, m.dp(8)));
-        c.addView(m.bodyMedium(getString(R.string.settings_countdown), m.onSurfaceVariant),
-                lp(MATCH, WRAP, m.dp(16)));
-        cdEdit = m.outlinedField(prefs.getInt("countdownStart", 120));
-        c.addView(cdEdit, lp(MATCH, WRAP, m.dp(8)));
-        Button save = m.tonalButton(getString(R.string.save));
-        save.setOnClickListener(v -> save());
-        LinearLayout.LayoutParams p = lp(WRAP, WRAP, m.dp(16));
-        p.gravity = Gravity.END;
-        c.addView(save, p);
-        return c;
-    }
-
-    private View languageCard() {
-        LinearLayout c = sectionCard(getString(R.string.language_title), null);
-        String cur = Lang.current(this);
-        for (int i = 0; i < Lang.TAGS.length; i++) {
-            final String tag = Lang.TAGS[i];
-            String name = i == 0 ? getString(R.string.language_system) : Lang.NATIVE_NAMES[i];
-            LinearLayout row = new LinearLayout(this);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setMinimumHeight(m.dp(52));
-            row.setPadding(m.dp(12), 0, m.dp(12), 0);
-            row.setBackground(m.ripple(m.shape(android.graphics.Color.TRANSPARENT, 100), m.onSurface, 100));
-            M3.Radio radio = new M3.Radio(this, m.primary, m.onSurfaceVariant, tag.equals(cur));
-            row.addView(radio, new LinearLayout.LayoutParams(m.dp(20), m.dp(20)));
-            TextView t = m.bodyLarge(name, m.onSurface);
-            t.setPadding(m.dp(16), 0, 0, 0);
-            row.addView(t, new LinearLayout.LayoutParams(0, WRAP, 1));
-            row.setOnClickListener(v -> { if (!tag.equals(Lang.current(this))) Lang.set(this, tag); });
-            LinearLayout.LayoutParams p = lp(MATCH, WRAP, i == 0 ? m.dp(8) : 0);
-            p.leftMargin = -m.dp(12);
-            p.rightMargin = -m.dp(12);
-            c.addView(row, p);
-        }
-        return c;
-    }
-
     private View diagCard() {
-        LinearLayout c = sectionCard(getString(R.string.diag_title), null);
+        LinearLayout c = m.sectionCard(getString(R.string.diag_title), null);
         diag = m.bodyMedium("", m.onSurfaceVariant);
         c.addView(diag, lp(MATCH, WRAP, m.dp(8)));
         return c;
     }
 
     // ---------------------------------------------------------------- actions
-
-    private void save() {
-        try {
-            int w = Integer.parseInt(warnEdit.getText().toString().trim());
-            int c = Integer.parseInt(cdEdit.getText().toString().trim());
-            prefs.edit().putInt("warnLevel", Math.max(1, Math.min(50, w)))
-                    .putInt("countdownStart", Math.max(10, Math.min(3600, c))).apply();
-            warnEdit.clearFocus();
-            cdEdit.clearFocus();
-            Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
-        } catch (NumberFormatException e) {
-            Toast.makeText(this, R.string.enter_numbers, Toast.LENGTH_SHORT).show();
-        }
-    }
 
     private boolean[] permState() {
         PowerManager pm = getSystemService(PowerManager.class);
@@ -290,7 +201,8 @@ public class MainActivity extends Activity {
                 permIcon[i].setBackground(m.shape(st[i] ? m.primary : m.error, 100));
                 all &= st[i];
             }
-            permBtn.setVisibility(all ? View.GONE : View.VISIBLE);
+            // Only bother the user with permissions when something is missing.
+            permCard.setVisibility(all ? View.GONE : View.VISIBLE);
 
             BatteryManager bm = getSystemService(BatteryManager.class);
             long cc = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
