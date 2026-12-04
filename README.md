@@ -141,4 +141,5 @@ translate it, and add the code to `res/xml/locales_config.xml` and `Lang.java`.
 
 ## License
 
-[MIT](LICENSE)
+[GNU GPL v3.0 or later](LICENSE). You may use, study, share and modify the app;
+if you distribute a modified version, it must stay open source under the same license.
