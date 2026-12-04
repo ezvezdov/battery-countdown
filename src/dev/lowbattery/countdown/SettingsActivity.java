@@ -104,25 +104,45 @@ public class SettingsActivity extends Activity {
     private View languageCard() {
         LinearLayout c = m.sectionCard(getString(R.string.language_title), null);
         String cur = Lang.current(this);
-        for (int i = 0; i < Lang.TAGS.length; i++) {
-            final String tag = Lang.TAGS[i];
-            String name = i == 0 ? getString(R.string.language_system) : Lang.NATIVE_NAMES[i];
-            LinearLayout row = new LinearLayout(this);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setMinimumHeight(m.dp(52));
-            row.setPadding(m.dp(12), 0, m.dp(12), 0);
-            row.setBackground(m.ripple(m.shape(Color.TRANSPARENT, 100), m.onSurface, 100));
-            M3.Radio radio = new M3.Radio(this, m.primary, m.onSurfaceVariant, tag.equals(cur));
-            row.addView(radio, new LinearLayout.LayoutParams(m.dp(20), m.dp(20)));
-            TextView t = m.bodyLarge(name, m.onSurface);
-            t.setPadding(m.dp(16), 0, 0, 0);
-            row.addView(t, new LinearLayout.LayoutParams(0, WRAP, 1));
-            row.setOnClickListener(v -> { if (!tag.equals(Lang.current(this))) Lang.set(this, tag); });
-            LinearLayout.LayoutParams p = lp(MATCH, WRAP, i == 0 ? m.dp(8) : 0);
-            p.leftMargin = -m.dp(12);
-            p.rightMargin = -m.dp(12);
-            c.addView(row, p);
+        // "System default" on its own row, then the languages in two columns.
+        c.addView(langOption(Lang.TAGS[0], getString(R.string.language_system), cur), langLp(m.dp(8)));
+        LinearLayout grid = null;
+        for (int i = 1; i < Lang.TAGS.length; i++) {
+            if ((i - 1) % 2 == 0) {
+                grid = new LinearLayout(this);
+                LinearLayout.LayoutParams gp = lp(MATCH, WRAP, 0);
+                gp.leftMargin = -m.dp(12);
+                gp.rightMargin = -m.dp(12);
+                c.addView(grid, gp);
+            }
+            grid.addView(langOption(Lang.TAGS[i], Lang.NATIVE_NAMES[i], cur), new LinearLayout.LayoutParams(0, WRAP, 1));
         }
+        if ((Lang.TAGS.length - 1) % 2 == 1) grid.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         return c;
+    }
+
+    private LinearLayout.LayoutParams langLp(int top) {
+        LinearLayout.LayoutParams p = lp(MATCH, WRAP, top);
+        p.leftMargin = -m.dp(12);
+        p.rightMargin = -m.dp(12);
+        return p;
+    }
+
+    /** M3 radio option: 48dp row, ripple, ring + dot. */
+    private View langOption(String tag, String name, String cur) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(m.dp(48));
+        row.setPadding(m.dp(12), 0, m.dp(8), 0);
+        row.setBackground(m.ripple(m.shape(Color.TRANSPARENT, 100), m.onSurface, 100));
+        M3.Radio radio = new M3.Radio(this, m.primary, m.onSurfaceVariant, tag.equals(cur));
+        row.addView(radio, new LinearLayout.LayoutParams(m.dp(20), m.dp(20)));
+        TextView t = m.bodyLarge(name, m.onSurface);
+        t.setPadding(m.dp(12), 0, 0, 0);
+        t.setSingleLine(true);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        row.addView(t, new LinearLayout.LayoutParams(0, WRAP, 1));
+        row.setOnClickListener(v -> { if (!tag.equals(Lang.current(this))) Lang.set(this, tag); });
+        return row;
     }
 }
