@@ -34,8 +34,6 @@
     <string name="hero_watching">Слежение работает. Предупрежу при %d%%.</string>
     <string name="hero_estimate">До выключения ≈ %s</string>
     <string name="notif_watching">Слежу за батареей</string>
-    <string name="notif_watching_level">Слежу: %d%%</string>
-    <string name="notif_charging_level">Заряжается, %d%%</string>
     <string name="notif_off_in">Выключится через ~%s</string>
     <string name="notif_low">Батарея %d%% — поставь на зарядку</string>
     <string name="notif_plug_hint">Подключи зарядку — уведомление исчезнет само</string>

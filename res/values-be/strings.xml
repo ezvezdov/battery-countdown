@@ -34,8 +34,6 @@
     <string name="hero_watching">Сачэнне працуе. Папярэджу пры %d%%.</string>
     <string name="hero_estimate">Да выключэння ≈ %s</string>
     <string name="notif_watching">Сачу за батарэяй</string>
-    <string name="notif_watching_level">Сачу: %d%%</string>
-    <string name="notif_charging_level">Зараджаецца, %d%%</string>
     <string name="notif_off_in">Выключыцца праз ~%s</string>
     <string name="notif_low">Батарэя %d%% — пастаў на зарадку</string>
     <string name="notif_plug_hint">Падключы зарадку — апавяшчэнне знікне само</string>

@@ -34,8 +34,6 @@
     <string name="hero_watching">Հետևումը միացված է։ Կզգուշացնեմ %d%%-ում։</string>
     <string name="hero_estimate">Մինչև անջատումը ≈ %s</string>
     <string name="notif_watching">Հետևում եմ մարտկոցին</string>
-    <string name="notif_watching_level">Հետևում եմ՝ %d%%</string>
-    <string name="notif_charging_level">Լիցքավորվում է, %d%%</string>
     <string name="notif_off_in">Կանջատվի ~%s հետո</string>
     <string name="notif_low">Մարտկոց %d%% — միացրու լիցքավորման</string>
     <string name="notif_plug_hint">Միացրու լիցքավորիչը — ծանուցումն ինքն իրեն կանհետանա</string>

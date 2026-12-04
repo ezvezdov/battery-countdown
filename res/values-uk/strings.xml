@@ -34,8 +34,6 @@
     <string name="hero_watching">Стеження працює. Попереджу при %d%%.</string>
     <string name="hero_estimate">До вимкнення ≈ %s</string>
     <string name="notif_watching">Стежу за батареєю</string>
-    <string name="notif_watching_level">Стежу: %d%%</string>
-    <string name="notif_charging_level">Заряджається, %d%%</string>
     <string name="notif_off_in">Вимкнеться через ~%s</string>
     <string name="notif_low">Батарея %d%% — постав на зарядку</string>
     <string name="notif_plug_hint">Підключи зарядку — сповіщення зникне саме</string>

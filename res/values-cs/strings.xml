@@ -34,8 +34,6 @@
     <string name="hero_watching">Sledování běží. Upozorním při %d %%.</string>
     <string name="hero_estimate">Do vypnutí zbývá ≈ %s</string>
     <string name="notif_watching">Sleduji baterii</string>
-    <string name="notif_watching_level">Sleduji: %d %%</string>
-    <string name="notif_charging_level">Nabíjí se, %d %%</string>
     <string name="notif_off_in">Vypne se za ~%s</string>
     <string name="notif_low">Baterie %d %% — dej ji nabíjet</string>
     <string name="notif_plug_hint">Připoj nabíječku — oznámení samo zmizí</string>
