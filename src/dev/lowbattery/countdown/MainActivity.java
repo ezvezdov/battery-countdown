@@ -46,20 +46,20 @@ public class MainActivity extends Activity {
 
         LinearLayout root = m.setupScreen(this);
 
-        // M3 large top app bar: action row (settings in the top-right corner) + headline
-        LinearLayout actions = new LinearLayout(this);
-        actions.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        actions.setMinimumHeight(m.dp(64));
+        // Top app bar: headline on the left, settings in the top-right corner (one row saves height)
+        LinearLayout bar = new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setMinimumHeight(m.dp(64));
+        TextView title = m.headlineMedium(getString(R.string.app_name), m.onSurface);
+        title.setPadding(m.dp(8), 0, 0, 0);
+        bar.addView(title, new LinearLayout.LayoutParams(0, WRAP, 1));
         android.widget.ImageButton gear = m.iconButton(R.drawable.ic_settings, getString(R.string.settings_title));
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        actions.addView(gear);
-        LinearLayout.LayoutParams ap = lp(MATCH, WRAP, 0);
-        ap.rightMargin = -m.dp(4);
-        root.addView(actions, ap);
-
-        TextView title = m.headlineMedium(getString(R.string.app_name), m.onSurface);
-        title.setPadding(m.dp(8), m.dp(4), 0, m.dp(20));
-        root.addView(title);
+        bar.addView(gear);
+        LinearLayout.LayoutParams bp = lp(MATCH, WRAP, 0);
+        bp.rightMargin = -m.dp(4);
+        bp.bottomMargin = m.dp(8);
+        root.addView(bar, bp);
 
         root.addView(hero(), lp(MATCH, WRAP, 0));
         root.addView(testCard(), lp(MATCH, WRAP, m.dp(12)));
@@ -74,17 +74,17 @@ public class MainActivity extends Activity {
 
     private View hero() {
         LinearLayout c = m.card(m.primaryContainer);
-        c.setPadding(m.dp(24), m.dp(24), m.dp(24), m.dp(24));
+        c.setPadding(m.dp(20), m.dp(20), m.dp(20), m.dp(20));
         heroState = m.labelLarge("", m.onPrimaryContainer);
         c.addView(heroState);
-        heroLevel = m.text("—", 72, "google-sans", 400, m.onPrimaryContainer);
+        heroLevel = m.text("—", 64, "google-sans", 400, m.onPrimaryContainer);
         heroLevel.setFontFeatureSettings("tnum");
-        c.addView(heroLevel, lp(WRAP, WRAP, m.dp(8)));
+        c.addView(heroLevel, lp(WRAP, WRAP, m.dp(6)));
         heroBar = new M3.Progress(this, m.onPrimaryContainer,
                 (m.onPrimaryContainer & 0x00FFFFFF) | 0x33000000, m.dp(8));
-        c.addView(heroBar, lp(MATCH, WRAP, m.dp(16)));
+        c.addView(heroBar, lp(MATCH, WRAP, m.dp(14)));
         heroEstimate = m.bodyMedium("", m.onPrimaryContainer);
-        c.addView(heroEstimate, lp(MATCH, WRAP, m.dp(12)));
+        c.addView(heroEstimate, lp(MATCH, WRAP, m.dp(10)));
         return c;
     }
 
