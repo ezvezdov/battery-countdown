@@ -110,44 +110,46 @@ public class SettingsActivity extends Activity {
     private View languageCard() {
         LinearLayout c = m.sectionCard(getString(R.string.language_title), null);
         String cur = Lang.current(this);
-        // "System default" on its own row, then the languages in two columns.
-        c.addView(langOption(Lang.TAGS[0], getString(R.string.language_system), cur), langLp(m.dp(8)));
-        LinearLayout grid = null;
-        for (int i = 1; i < Lang.TAGS.length; i++) {
-            if ((i - 1) % 2 == 0) {
-                grid = new LinearLayout(this);
-                LinearLayout.LayoutParams gp = lp(MATCH, WRAP, 0);
-                gp.leftMargin = -m.dp(12);
-                gp.rightMargin = -m.dp(12);
-                c.addView(grid, gp);
+        java.util.Locale ui = getResources().getConfiguration().getLocales().get(0);
+        java.util.Locale sys = android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0);
+        for (int i = 0; i < Lang.TAGS.length; i++) {
+            String tag = Lang.TAGS[i];
+            String headline, supporting;
+            if (i == 0) {
+                headline = getString(R.string.language_system);
+                supporting = cap(sys.getDisplayLanguage(ui));      // e.g. "English"
+            } else {
+                headline = Lang.NATIVE_NAMES[i];
+                supporting = cap(java.util.Locale.forLanguageTag(tag).getDisplayLanguage(ui)); // e.g. "Czech"
+                if (supporting.equalsIgnoreCase(headline)) supporting = null;
             }
-            grid.addView(langOption(Lang.TAGS[i], Lang.NATIVE_NAMES[i], cur), new LinearLayout.LayoutParams(0, WRAP, 1));
+            LinearLayout.LayoutParams p = lp(MATCH, WRAP, i == 0 ? m.dp(8) : 0);
+            p.leftMargin = -m.dp(12);
+            p.rightMargin = -m.dp(12);
+            c.addView(langOption(tag, headline, supporting, cur), p);
         }
-        if ((Lang.TAGS.length - 1) % 2 == 1) grid.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         return c;
     }
 
-    private LinearLayout.LayoutParams langLp(int top) {
-        LinearLayout.LayoutParams p = lp(MATCH, WRAP, top);
-        p.leftMargin = -m.dp(12);
-        p.rightMargin = -m.dp(12);
-        return p;
+    private static String cap(String s) {
+        return s == null || s.isEmpty() ? s : s.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + s.substring(1);
     }
 
-    /** M3 radio option: 48dp row, ripple, ring + dot. */
-    private View langOption(String tag, String name, String cur) {
+    /** M3 list item with a leading radio: headline + optional supporting text, 56dp min. */
+    private View langOption(String tag, String headline, String supporting, String cur) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(m.dp(48));
-        row.setPadding(m.dp(12), 0, m.dp(8), 0);
-        row.setBackground(m.ripple(m.shape(Color.TRANSPARENT, 100), m.onSurface, 100));
+        row.setMinimumHeight(m.dp(56));
+        row.setPadding(m.dp(12), m.dp(8), m.dp(12), m.dp(8));
+        row.setBackground(m.ripple(m.shape(Color.TRANSPARENT, 16), m.onSurface, 16));
         M3.Radio radio = new M3.Radio(this, m.primary, m.onSurfaceVariant, tag.equals(cur));
         row.addView(radio, new LinearLayout.LayoutParams(m.dp(20), m.dp(20)));
-        TextView t = m.bodyLarge(name, m.onSurface);
-        t.setPadding(m.dp(12), 0, 0, 0);
-        t.setSingleLine(true);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        row.addView(t, new LinearLayout.LayoutParams(0, WRAP, 1));
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(m.dp(16), 0, 0, 0);
+        texts.addView(m.bodyLarge(headline, m.onSurface));
+        if (supporting != null) texts.addView(m.bodyMedium(supporting, m.onSurfaceVariant), lp(WRAP, WRAP, m.dp(2)));
+        row.addView(texts, new LinearLayout.LayoutParams(0, WRAP, 1));
         row.setOnClickListener(v -> { if (!tag.equals(Lang.current(this))) Lang.set(this, tag); });
         return row;
     }
