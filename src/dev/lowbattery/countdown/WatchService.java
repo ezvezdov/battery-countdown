@@ -34,7 +34,11 @@ import java.util.Arrays;
 public class WatchService extends Service {
     static final String TAG = "BattCountdown";
     static final String PREFS = "prefs";
-    static final String CH_STATUS = "status";
+    // The foreground service needs a notification, but it is useless to look at, so it lives in a
+    // channel with IMPORTANCE_NONE: the service keeps running, nothing shows in the shade/status bar.
+    // (A channel's importance can't be changed after creation, hence a new id; the old one is deleted.)
+    static final String CH_STATUS = "service_hidden";
+    static final String CH_STATUS_OLD = "status";
     static final String CH_ALERT = "alert2";
     static final int NOTIF_STATUS = 1;
     static final int NOTIF_ALERT = 2;
@@ -72,7 +76,6 @@ public class WatchService extends Service {
     private int warnedLevel = 999;
     private int tick = 0;
     private boolean ticking = false;
-    private String lastStatusText = "";
 
     static void start(Context ctx) {
         Intent i = new Intent(ctx, WatchService.class);
@@ -105,7 +108,7 @@ public class WatchService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        startForegroundCompat(lastStatusText.isEmpty() ? getString(R.string.notif_watching) : lastStatusText);
+        startForegroundCompat(getString(R.string.notif_watching));
         String a = intent != null ? intent.getAction() : null;
         if (ACTION_TEST.equals(a)) startTest();
         else if (ACTION_TEST_DELAYED.equals(a)) {
@@ -135,8 +138,6 @@ public class WatchService extends Service {
     public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         createChannels();
-        lastStatusText = "";
-        updateStatusNotification();
         postAlertNotification();
     }
 
@@ -172,7 +173,6 @@ public class WatchService extends Service {
         }
         lastLevel = lvl;
         updateTicking();
-        updateStatusNotification();
     }
 
     private void onPluggedIn() {
@@ -448,8 +448,9 @@ public class WatchService extends Service {
 
     private void createChannels() {
         NotificationManager nm = getSystemService(NotificationManager.class);
+        nm.deleteNotificationChannel(CH_STATUS_OLD);
         NotificationChannel s = new NotificationChannel(CH_STATUS, getString(R.string.channel_status),
-                NotificationManager.IMPORTANCE_MIN);
+                NotificationManager.IMPORTANCE_NONE);
         s.setShowBadge(false);
         nm.createNotificationChannel(s);
         NotificationChannel a = new NotificationChannel(CH_ALERT, getString(R.string.channel_alert),
@@ -480,12 +481,5 @@ public class WatchService extends Service {
         } else {
             startForeground(NOTIF_STATUS, n);
         }
-    }
-
-    private void updateStatusNotification() {
-        String t = plugged ? getString(R.string.notif_charging_level, level) : getString(R.string.notif_watching_level, level);
-        if (t.equals(lastStatusText)) return;
-        lastStatusText = t;
-        getSystemService(NotificationManager.class).notify(NOTIF_STATUS, statusNotification(t));
     }
 }
