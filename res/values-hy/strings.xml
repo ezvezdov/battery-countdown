@@ -48,4 +48,6 @@
     <string name="notif_plug_hint">Միացրու լիցքավորիչը — ծանուցումն ինքն իրեն կանհետանա</string>
     <string name="channel_status">Մարտկոցի հետևում</string>
     <string name="channel_alert">Շուտով կանջատվի</string>
+    <string name="alerts_title">Զգուշացումներ</string>
+    <string name="back">Հետ</string>
 </resources>

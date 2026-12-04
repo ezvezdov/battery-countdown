@@ -48,4 +48,6 @@
     <string name="notif_plug_hint">Падключы зарадку — апавяшчэнне знікне само</string>
     <string name="channel_status">Сачэнне за батарэяй</string>
     <string name="channel_alert">Хутка выключыцца</string>
+    <string name="alerts_title">Папярэджанні</string>
+    <string name="back">Назад</string>
 </resources>

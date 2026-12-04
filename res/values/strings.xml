@@ -49,4 +49,6 @@
     <string name="notif_plug_hint">Plug in the charger — this notification will disappear by itself</string>
     <string name="channel_status">Battery monitoring</string>
     <string name="channel_alert">Shutting down soon</string>
+    <string name="alerts_title">Alerts</string>
+    <string name="back">Back</string>
 </resources>

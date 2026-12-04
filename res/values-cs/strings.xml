@@ -48,4 +48,6 @@
     <string name="notif_plug_hint">Připoj nabíječku — oznámení samo zmizí</string>
     <string name="channel_status">Sledování baterie</string>
     <string name="channel_alert">Brzy se vypne</string>
+    <string name="alerts_title">Upozornění</string>
+    <string name="back">Zpět</string>
 </resources>

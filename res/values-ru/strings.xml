@@ -48,4 +48,6 @@
     <string name="notif_plug_hint">Подключи зарядку — уведомление исчезнет само</string>
     <string name="channel_status">Слежение за батареей</string>
     <string name="channel_alert">Скоро выключится</string>
+    <string name="alerts_title">Предупреждения</string>
+    <string name="back">Назад</string>
 </resources>
