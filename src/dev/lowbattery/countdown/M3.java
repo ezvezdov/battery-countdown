@@ -211,6 +211,66 @@ final class M3 {
         return e;
     }
 
+    /** M3 filled card with a title (and optional supporting text). */
+    LinearLayout sectionCard(String title, String subtitle) {
+        LinearLayout c = card(surfaceContainer);
+        c.addView(titleMedium(title, onSurface));
+        if (subtitle != null) c.addView(bodyMedium(subtitle, onSurfaceVariant), lp(MATCH, WRAP, dp(4)));
+        return c;
+    }
+
+    /** M3 standard icon button: 48dp touch target, 24dp icon, circular state layer. */
+    android.widget.ImageButton iconButton(int drawableRes, String description) {
+        android.widget.ImageButton b = new android.widget.ImageButton(c);
+        b.setImageResource(drawableRes);
+        b.setImageTintList(ColorStateList.valueOf(onSurfaceVariant));
+        b.setContentDescription(description);
+        b.setScaleType(android.widget.ImageView.ScaleType.CENTER);
+        b.setBackground(new RippleDrawable(
+                ColorStateList.valueOf((onSurface & 0x00FFFFFF) | 0x1F000000), null, shape(Color.WHITE, 100)));
+        b.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
+        return b;
+    }
+
+    /**
+     * Edge-to-edge scrolling screen: content scrolls behind the transparent gesture bar
+     * (no band at the bottom) and under a surface-colored scrim at the status bar.
+     * Calls setContentView and returns the vertical container to fill.
+     */
+    LinearLayout setupScreen(android.app.Activity a) {
+        android.view.Window w = a.getWindow();
+        w.getDecorView().setBackgroundColor(surface);
+        w.setNavigationBarContrastEnforced(false);
+        int light = dark ? 0 : android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        w.getInsetsController().setSystemBarsAppearance(light,
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(a);
+        frame.setBackgroundColor(surface);
+        android.widget.ScrollView sv = new android.widget.ScrollView(a);
+        sv.setClipToPadding(false);
+        LinearLayout root = new LinearLayout(a);
+        root.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(root);
+        View scrim = new View(a);
+        scrim.setBackgroundColor(surface);
+        frame.addView(sv, new android.widget.FrameLayout.LayoutParams(MATCH, MATCH));
+        frame.addView(scrim, new android.widget.FrameLayout.LayoutParams(MATCH, 0));
+        int side = dp(16);
+        frame.setOnApplyWindowInsetsListener((v, insets) -> {
+            android.graphics.Insets i = insets.getInsets(
+                    android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.ime());
+            sv.setPadding(side, i.top, side, i.bottom + side);
+            scrim.getLayoutParams().height = i.top;
+            scrim.requestLayout();
+            return android.view.WindowInsets.CONSUMED;
+        });
+        a.setContentView(frame);
+        return root;
+    }
+
     static LinearLayout.LayoutParams lp(int w, int h, int topMargin) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h);
         p.topMargin = topMargin;
