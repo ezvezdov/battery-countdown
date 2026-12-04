@@ -275,6 +275,7 @@ final class M3 {
         frame.setBackgroundColor(surface);
         android.widget.ScrollView sv = new android.widget.ScrollView(a);
         sv.setClipToPadding(false);
+        sv.setVerticalScrollBarEnabled(false); // no scrollbar flash when a screen opens
         LinearLayout root = new LinearLayout(a);
         root.setOrientation(LinearLayout.VERTICAL);
         sv.addView(root);
