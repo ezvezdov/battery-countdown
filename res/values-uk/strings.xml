@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_test">Тест</string>
+    <string name="alert_close">Закрити</string>
+    <string name="alert_countdown_title">Телефон вимкнеться через</string>
+    <string name="alert_now">зараз</string>
+    <string name="alert_charge">Постав телефон на зарядку</string>
+    <string name="alert_low_title">Батарея майже розряджена</string>
+    <string name="alert_minutes_left">≈ %d хв до вимкнення</string>
+    <string name="test_title">Перевірка</string>
+    <string name="test_desc">Покаже екран відліку на 30 секунд. Для другого тесту заблокуй телефон одразу після натискання.</string>
+    <string name="test_now">Тест: відлік 30 секунд</string>
+    <string name="test_delayed">Тест через 15 секунд</string>
+    <string name="test_delayed_toast">Заблокуй екран — через 15 с з\'явиться відлік</string>
+    <string name="perms_title">Дозволи</string>
+    <string name="perm_notifications">Сповіщення</string>
+    <string name="perm_overlay">Поверх інших вікон</string>
+    <string name="perm_battery">Без обмежень батареї</string>
+    <string name="perm_fullscreen">Повноекранні сповіщення</string>
+    <string name="perms_grant">Надати дозволи</string>
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_warn" formatted="false">Попереджати при заряді, %</string>
+    <string name="settings_countdown">Починати відлік за стільки секунд до вимкнення</string>
+    <string name="save">Зберегти</string>
+    <string name="saved">Збережено</string>
+    <string name="enter_numbers">Введи числа</string>
+    <string name="language_title">Мова</string>
+    <string name="language_system">Як у системі</string>
+    <string name="diag_title">Діагностика</string>
+    <string name="diag_charge">Залишок заряду: %d мА·год</string>
+    <string name="diag_current_charging">Струм: +%d мА (заряджання)</string>
+    <string name="diag_current_discharging">Струм: %d мА (розряджання)</string>
+    <string name="diag_calib_none" formatted="false">Калібрування: ще немає — з\'явиться після першого вимкнення на 1%</string>
+    <string name="diag_calib">Калібрування: %1$d мА·год (×%2$d)</string>
+    <string name="less_than_minute">менше хвилини</string>
+    <string name="minutes_fmt">%d хв</string>
+    <string name="hours_fmt">%1$d год %2$d хв</string>
+    <string name="state_charging">Заряджається</string>
+    <string name="state_battery">Від батареї</string>
+    <string name="state_starting">Служба запускається…</string>
+    <string name="hero_watching">Стеження працює. Попереджу при %d%%.</string>
+    <string name="hero_estimate">До вимкнення ≈ %s</string>
+    <string name="notif_watching">Стежу за батареєю</string>
+    <string name="notif_watching_level">Стежу: %d%%</string>
+    <string name="notif_charging_level">Заряджається, %d%%</string>
+    <string name="notif_off_in">Вимкнеться через ~%s</string>
+    <string name="notif_low">Батарея %d%% — постав на зарядку</string>
+    <string name="notif_plug_hint">Підключи зарядку — сповіщення зникне саме</string>
+    <string name="channel_status">Стеження за батареєю</string>
+    <string name="channel_alert">Скоро вимкнеться</string>
+</resources>

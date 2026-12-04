@@ -1,0 +1,338 @@
+package dev.lowbattery.countdown;
+
+import android.content.Context;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
+import android.os.Build;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/**
+ * Tiny Material 3 toolkit without AndroidX: dynamic (wallpaper) color roles,
+ * the M3 type scale in Google Sans, and M3 shaped components (buttons, cards, fields, progress).
+ */
+final class M3 {
+    final Context c;
+    final boolean dark;
+    final float density;
+
+    int primary, onPrimary, primaryContainer, onPrimaryContainer;
+    int secondaryContainer, onSecondaryContainer;
+    int surface, surfaceContainerLow, surfaceContainer, surfaceContainerHigh, surfaceContainerHighest;
+    int onSurface, onSurfaceVariant, outline, outlineVariant, error;
+
+    M3(Context c) {
+        this.c = c;
+        density = c.getResources().getDisplayMetrics().density;
+        dark = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        if (Build.VERSION.SDK_INT >= 34) loadDynamic(); else loadBaseline();
+    }
+
+    private int col(int id) { return c.getColor(id); }
+
+    private void loadDynamic() {
+        if (dark) {
+            primary = col(android.R.color.system_primary_dark);
+            onPrimary = col(android.R.color.system_on_primary_dark);
+            primaryContainer = col(android.R.color.system_primary_container_dark);
+            onPrimaryContainer = col(android.R.color.system_on_primary_container_dark);
+            secondaryContainer = col(android.R.color.system_secondary_container_dark);
+            onSecondaryContainer = col(android.R.color.system_on_secondary_container_dark);
+            surface = col(android.R.color.system_surface_dark);
+            surfaceContainerLow = col(android.R.color.system_surface_container_low_dark);
+            surfaceContainer = col(android.R.color.system_surface_container_dark);
+            surfaceContainerHigh = col(android.R.color.system_surface_container_high_dark);
+            surfaceContainerHighest = col(android.R.color.system_surface_container_highest_dark);
+            onSurface = col(android.R.color.system_on_surface_dark);
+            onSurfaceVariant = col(android.R.color.system_on_surface_variant_dark);
+            outline = col(android.R.color.system_outline_dark);
+            outlineVariant = col(android.R.color.system_outline_variant_dark);
+            error = col(android.R.color.system_error_dark);
+        } else {
+            primary = col(android.R.color.system_primary_light);
+            onPrimary = col(android.R.color.system_on_primary_light);
+            primaryContainer = col(android.R.color.system_primary_container_light);
+            onPrimaryContainer = col(android.R.color.system_on_primary_container_light);
+            secondaryContainer = col(android.R.color.system_secondary_container_light);
+            onSecondaryContainer = col(android.R.color.system_on_secondary_container_light);
+            surface = col(android.R.color.system_surface_light);
+            surfaceContainerLow = col(android.R.color.system_surface_container_low_light);
+            surfaceContainer = col(android.R.color.system_surface_container_light);
+            surfaceContainerHigh = col(android.R.color.system_surface_container_high_light);
+            surfaceContainerHighest = col(android.R.color.system_surface_container_highest_light);
+            onSurface = col(android.R.color.system_on_surface_light);
+            onSurfaceVariant = col(android.R.color.system_on_surface_variant_light);
+            outline = col(android.R.color.system_outline_light);
+            outlineVariant = col(android.R.color.system_outline_variant_light);
+            error = col(android.R.color.system_error_light);
+        }
+    }
+
+    /** M3 baseline (purple) scheme for Android < 14. */
+    private void loadBaseline() {
+        if (dark) {
+            primary = 0xFFD0BCFF; onPrimary = 0xFF381E72;
+            primaryContainer = 0xFF4F378B; onPrimaryContainer = 0xFFEADDFF;
+            secondaryContainer = 0xFF4A4458; onSecondaryContainer = 0xFFE8DEF8;
+            surface = 0xFF141218; surfaceContainerLow = 0xFF1D1B20; surfaceContainer = 0xFF211F26;
+            surfaceContainerHigh = 0xFF2B2930; surfaceContainerHighest = 0xFF36343B;
+            onSurface = 0xFFE6E0E9; onSurfaceVariant = 0xFFCAC4D0;
+            outline = 0xFF938F99; outlineVariant = 0xFF49454F; error = 0xFFF2B8B5;
+        } else {
+            primary = 0xFF6750A4; onPrimary = 0xFFFFFFFF;
+            primaryContainer = 0xFFEADDFF; onPrimaryContainer = 0xFF21005D;
+            secondaryContainer = 0xFFE8DEF8; onSecondaryContainer = 0xFF1D192B;
+            surface = 0xFFFEF7FF; surfaceContainerLow = 0xFFF7F2FA; surfaceContainer = 0xFFF3EDF7;
+            surfaceContainerHigh = 0xFFECE6F0; surfaceContainerHighest = 0xFFE6E0E9;
+            onSurface = 0xFF1D1B20; onSurfaceVariant = 0xFF49454F;
+            outline = 0xFF79747E; outlineVariant = 0xFFCAC4D0; error = 0xFFB3261E;
+        }
+    }
+
+    int dp(float v) { return Math.round(v * density); }
+
+    // ---------------------------------------------------------------- typography
+
+    static Typeface font(String family, int weight) {
+        return Typeface.create(Typeface.create(family, Typeface.NORMAL), weight, false);
+    }
+
+    TextView text(CharSequence s, float sp, String family, int weight, int color) {
+        TextView t = new TextView(c);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTypeface(font(family, weight));
+        t.setTextColor(color);
+        t.setIncludeFontPadding(false);
+        return t;
+    }
+
+    TextView displayLarge(CharSequence s, int color) { return text(s, 57, "google-sans", 400, color); }
+    TextView headlineMedium(CharSequence s, int color) { return text(s, 28, "google-sans", 400, color); }
+    TextView titleLarge(CharSequence s, int color) { return text(s, 22, "google-sans", 400, color); }
+    TextView titleMedium(CharSequence s, int color) { return text(s, 16, "google-sans-text", 500, color); }
+    TextView bodyLarge(CharSequence s, int color) {
+        TextView t = text(s, 16, "google-sans-text", 400, color);
+        t.setLineSpacing(0, 1.25f);
+        return t;
+    }
+    TextView bodyMedium(CharSequence s, int color) {
+        TextView t = text(s, 14, "google-sans-text", 400, color);
+        t.setLineSpacing(0, 1.3f);
+        return t;
+    }
+    TextView labelLarge(CharSequence s, int color) { return text(s, 14, "google-sans-text", 500, color); }
+
+    // ---------------------------------------------------------------- shapes
+
+    GradientDrawable shape(int color, float radiusDp) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(dp(radiusDp));
+        return g;
+    }
+
+    Drawable ripple(Drawable content, int contentColor, float radiusDp) {
+        int rippleColor = (contentColor & 0x00FFFFFF) | 0x29000000; // ~16% pressed state layer
+        return new RippleDrawable(ColorStateList.valueOf(rippleColor), content, shape(Color.WHITE, radiusDp));
+    }
+
+    // ---------------------------------------------------------------- components
+
+    private Button baseButton(String label, int container, int content, int strokeColor) {
+        Button b = new Button(c);
+        b.setText(label);
+        b.setAllCaps(false);
+        b.setTextSize(14);
+        b.setTypeface(font("google-sans-text", 500));
+        b.setTextColor(content);
+        b.setStateListAnimator(null);
+        b.setElevation(0);
+        b.setMinHeight(dp(48));
+        b.setMinimumHeight(dp(48));
+        b.setPadding(dp(24), 0, dp(24), 0);
+        GradientDrawable bg = shape(container, 100);
+        if (strokeColor != 0) bg.setStroke(dp(1), strokeColor);
+        b.setBackground(ripple(bg, content, 100));
+        return b;
+    }
+
+    Button filledButton(String label) { return baseButton(label, primary, onPrimary, 0); }
+    Button tonalButton(String label) { return baseButton(label, secondaryContainer, onSecondaryContainer, 0); }
+    Button outlinedButton(String label) { return baseButton(label, Color.TRANSPARENT, primary, outlineVariant); }
+
+    /** M3 filled card. */
+    LinearLayout card(int color) {
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setBackground(shape(color, 24));
+        l.setPadding(dp(20), dp(20), dp(20), dp(20));
+        return l;
+    }
+
+    /** M3 outlined text field: rounded 4dp outline, 2dp primary when focused, floating-style label above. */
+    EditText outlinedField(int value) {
+        EditText e = new EditText(c);
+        e.setInputType(InputType.TYPE_CLASS_NUMBER);
+        e.setText(String.valueOf(value));
+        e.setTextSize(16);
+        e.setTypeface(font("google-sans-text", 400));
+        e.setTextColor(onSurface);
+        e.setPadding(dp(16), dp(14), dp(16), dp(14));
+        GradientDrawable normal = new GradientDrawable();
+        normal.setCornerRadius(dp(4));
+        normal.setStroke(dp(1), outline);
+        GradientDrawable focused = new GradientDrawable();
+        focused.setCornerRadius(dp(4));
+        focused.setStroke(dp(2), primary);
+        StateListDrawable s = new StateListDrawable();
+        s.addState(new int[]{android.R.attr.state_focused}, focused);
+        s.addState(new int[]{}, normal);
+        e.setBackground(s);
+        GradientDrawable cursor = shape(primary, 1);
+        cursor.setSize(dp(2), dp(20));
+        e.setTextCursorDrawable(cursor);
+        return e;
+    }
+
+    static LinearLayout.LayoutParams lp(int w, int h, int topMargin) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(w, h);
+        p.topMargin = topMargin;
+        return p;
+    }
+
+    static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
+    static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
+
+    /** M3 linear progress indicator (rounded track, gap between active and track, stop dot). */
+    static class Progress extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float value = 0;
+        int active, track;
+        private final float h, gap;
+
+        Progress(Context c, int active, int track, float heightPx) {
+            super(c);
+            this.active = active;
+            this.track = track;
+            this.h = heightPx;
+            this.gap = heightPx;
+        }
+
+        void set(float v) {
+            v = Math.max(0, Math.min(1, v));
+            if (v != value) { value = v; invalidate(); }
+        }
+
+        @Override
+        protected void onMeasure(int w, int hs) {
+            setMeasuredDimension(MeasureSpec.getSize(w), (int) Math.ceil(h));
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float w = getWidth(), r = h / 2;
+            float x = w * value;
+            if (value > 0) {
+                p.setColor(active);
+                cv.drawRoundRect(new RectF(0, 0, Math.max(x, h), h), r, r, p);
+            }
+            float trackStart = value > 0 ? Math.max(x, h) + gap : 0;
+            if (trackStart < w) {
+                p.setColor(track);
+                cv.drawRoundRect(new RectF(trackStart, 0, w, h), r, r, p);
+                p.setColor(active); // stop indicator
+                cv.drawCircle(w - r, r, r / 2, p);
+            }
+        }
+    }
+
+    /** Simple battery glyph (outline + fill level), drawn so we need no icon resources. */
+    static class BatteryIcon extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float level = 0.05f;
+        private final int color;
+
+        BatteryIcon(Context c, int color) {
+            super(c);
+            this.color = color;
+        }
+
+        void setLevel(float l) { level = Math.max(0, Math.min(1, l)); invalidate(); }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float w = getWidth(), hgt = getHeight();
+            float bodyW = w * 0.48f, bodyH = hgt * 0.78f;
+            float left = (w - bodyW) / 2, top = hgt * 0.14f;
+            float stroke = w * 0.06f, r = w * 0.09f;
+            p.setColor(color);
+            // terminal
+            float tw = bodyW * 0.4f;
+            cv.drawRoundRect(new RectF((w - tw) / 2, top - hgt * 0.07f, (w + tw) / 2, top + r), r / 2, r / 2, p);
+            // body outline
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(stroke);
+            cv.drawRoundRect(new RectF(left, top, left + bodyW, top + bodyH), r, r, p);
+            // fill
+            p.setStyle(Paint.Style.FILL);
+            float inset = stroke * 1.6f;
+            float innerH = bodyH - 2 * inset;
+            float fillH = Math.max(innerH * 0.08f, innerH * level);
+            cv.drawRoundRect(new RectF(left + inset, top + bodyH - inset - fillH,
+                    left + bodyW - inset, top + bodyH - inset), r / 3, r / 3, p);
+        }
+    }
+
+    /** M3 radio button glyph: 2dp ring, filled 10dp dot when selected. */
+    static class Radio extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int on, off;
+        private final boolean checked;
+
+        Radio(Context c, int on, int off, boolean checked) {
+            super(c);
+            this.on = on;
+            this.off = off;
+            this.checked = checked;
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float s = Math.min(getWidth(), getHeight()), cx = getWidth() / 2f, cy = getHeight() / 2f;
+            float stroke = s * 0.1f;
+            p.setColor(checked ? on : off);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(stroke);
+            cv.drawCircle(cx, cy, s / 2 - stroke / 2, p);
+            if (checked) {
+                p.setStyle(Paint.Style.FILL);
+                cv.drawCircle(cx, cy, s * 0.25f, p);
+            }
+        }
+    }
+
+    static View space(Context c, int heightPx) {
+        View v = new View(c);
+        v.setLayoutParams(new LinearLayout.LayoutParams(1, heightPx));
+        return v;
+    }
+
+    static void center(TextView t) { t.setGravity(Gravity.CENTER_HORIZONTAL); }
+}

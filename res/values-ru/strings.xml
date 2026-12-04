@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_test">Тест</string>
+    <string name="alert_close">Закрыть</string>
+    <string name="alert_countdown_title">Телефон выключится через</string>
+    <string name="alert_now">сейчас</string>
+    <string name="alert_charge">Поставь телефон на зарядку</string>
+    <string name="alert_low_title">Батарея почти разряжена</string>
+    <string name="alert_minutes_left">≈ %d мин до выключения</string>
+    <string name="test_title">Проверка</string>
+    <string name="test_desc">Покажет экран отсчёта на 30 секунд. Для второго теста заблокируй телефон сразу после нажатия.</string>
+    <string name="test_now">Тест: отсчёт 30 секунд</string>
+    <string name="test_delayed">Тест через 15 секунд</string>
+    <string name="test_delayed_toast">Заблокируй экран — через 15 с появится отсчёт</string>
+    <string name="perms_title">Разрешения</string>
+    <string name="perm_notifications">Уведомления</string>
+    <string name="perm_overlay">Поверх других окон</string>
+    <string name="perm_battery">Без ограничений батареи</string>
+    <string name="perm_fullscreen">Полноэкранные уведомления</string>
+    <string name="perms_grant">Выдать разрешения</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_warn" formatted="false">Предупреждать при заряде, %</string>
+    <string name="settings_countdown">Начинать отсчёт за столько секунд до выключения</string>
+    <string name="save">Сохранить</string>
+    <string name="saved">Сохранено</string>
+    <string name="enter_numbers">Введи числа</string>
+    <string name="language_title">Язык</string>
+    <string name="language_system">Как в системе</string>
+    <string name="diag_title">Диагностика</string>
+    <string name="diag_charge">Остаток заряда: %d мА·ч</string>
+    <string name="diag_current_charging">Ток: +%d мА (заряд)</string>
+    <string name="diag_current_discharging">Ток: %d мА (разряд)</string>
+    <string name="diag_calib_none" formatted="false">Калибровка: ещё нет — появится после первого выключения на 1%</string>
+    <string name="diag_calib">Калибровка: %1$d мА·ч (×%2$d)</string>
+    <string name="less_than_minute">меньше минуты</string>
+    <string name="minutes_fmt">%d мин</string>
+    <string name="hours_fmt">%1$d ч %2$d мин</string>
+    <string name="state_charging">Заряжается</string>
+    <string name="state_battery">От батареи</string>
+    <string name="state_starting">Служба запускается…</string>
+    <string name="hero_watching">Слежение работает. Предупрежу при %d%%.</string>
+    <string name="hero_estimate">До выключения ≈ %s</string>
+    <string name="notif_watching">Слежу за батареей</string>
+    <string name="notif_watching_level">Слежу: %d%%</string>
+    <string name="notif_charging_level">Заряжается, %d%%</string>
+    <string name="notif_off_in">Выключится через ~%s</string>
+    <string name="notif_low">Батарея %d%% — поставь на зарядку</string>
+    <string name="notif_plug_hint">Подключи зарядку — уведомление исчезнет само</string>
+    <string name="channel_status">Слежение за батареей</string>
+    <string name="channel_alert">Скоро выключится</string>
+</resources>

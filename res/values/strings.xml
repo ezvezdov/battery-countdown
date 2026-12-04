@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Battery Countdown</string>
+    <string name="alert_test">Test</string>
+    <string name="alert_close">Close</string>
+    <string name="alert_countdown_title">Phone will turn off in</string>
+    <string name="alert_now">now</string>
+    <string name="alert_charge">Put the phone on charge</string>
+    <string name="alert_low_title">Battery almost empty</string>
+    <string name="alert_minutes_left">≈ %d min until shutdown</string>
+    <string name="test_title">Test</string>
+    <string name="test_desc">Shows the countdown screen for 30 seconds. For the second test, lock the phone right after tapping.</string>
+    <string name="test_now">Test: 30-second countdown</string>
+    <string name="test_delayed">Test in 15 seconds</string>
+    <string name="test_delayed_toast">Lock the screen — the countdown will appear in 15 s</string>
+    <string name="perms_title">Permissions</string>
+    <string name="perm_notifications">Notifications</string>
+    <string name="perm_overlay">Display over other apps</string>
+    <string name="perm_battery">Unrestricted battery usage</string>
+    <string name="perm_fullscreen">Full-screen notifications</string>
+    <string name="perms_grant">Grant permissions</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_warn" formatted="false">Warn at battery level, %</string>
+    <string name="settings_countdown">Start the countdown this many seconds before shutdown</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+    <string name="enter_numbers">Enter numbers</string>
+    <string name="language_title">Language</string>
+    <string name="language_system">System default</string>
+    <string name="diag_title">Diagnostics</string>
+    <string name="diag_charge">Remaining charge: %d mAh</string>
+    <string name="diag_current_charging">Current: +%d mA (charging)</string>
+    <string name="diag_current_discharging">Current: %d mA (discharging)</string>
+    <string name="diag_calib_none" formatted="false">Calibration: not yet — appears after the first shutdown at 1%</string>
+    <string name="diag_calib">Calibration: %1$d mAh (×%2$d)</string>
+    <string name="less_than_minute">less than a minute</string>
+    <string name="minutes_fmt">%d min</string>
+    <string name="hours_fmt">%1$d h %2$d min</string>
+    <string name="state_charging">Charging</string>
+    <string name="state_battery">On battery</string>
+    <string name="state_starting">Service is starting…</string>
+    <string name="hero_watching">Monitoring is on. I’ll warn you at %d%%.</string>
+    <string name="hero_estimate">About %s until shutdown</string>
+    <string name="notif_watching">Watching the battery</string>
+    <string name="notif_watching_level">Watching: %d%%</string>
+    <string name="notif_charging_level">Charging, %d%%</string>
+    <string name="notif_off_in">Turns off in ~%s</string>
+    <string name="notif_low">Battery %d%% — put it on charge</string>
+    <string name="notif_plug_hint">Plug in the charger — this notification will disappear by itself</string>
+    <string name="channel_status">Battery monitoring</string>
+    <string name="channel_alert">Shutting down soon</string>
+</resources>

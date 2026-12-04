@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_test">Test</string>
+    <string name="alert_close">Zavřít</string>
+    <string name="alert_countdown_title">Telefon se vypne za</string>
+    <string name="alert_now">teď</string>
+    <string name="alert_charge">Dej telefon nabíjet</string>
+    <string name="alert_low_title">Baterie je skoro vybitá</string>
+    <string name="alert_minutes_left">≈ %d min do vypnutí</string>
+    <string name="test_title">Vyzkoušet</string>
+    <string name="test_desc">Zobrazí obrazovku odpočtu na 30 sekund. U druhého testu zamkni telefon hned po klepnutí.</string>
+    <string name="test_now">Test: odpočet 30 sekund</string>
+    <string name="test_delayed">Test za 15 sekund</string>
+    <string name="test_delayed_toast">Zamkni obrazovku — odpočet se objeví za 15 s</string>
+    <string name="perms_title">Oprávnění</string>
+    <string name="perm_notifications">Oznámení</string>
+    <string name="perm_overlay">Zobrazení přes jiné aplikace</string>
+    <string name="perm_battery">Neomezené využití baterie</string>
+    <string name="perm_fullscreen">Oznámení na celou obrazovku</string>
+    <string name="perms_grant">Udělit oprávnění</string>
+    <string name="settings_title">Nastavení</string>
+    <string name="settings_warn" formatted="false">Upozornit při nabití, %</string>
+    <string name="settings_countdown">Spustit odpočet tolik sekund před vypnutím</string>
+    <string name="save">Uložit</string>
+    <string name="saved">Uloženo</string>
+    <string name="enter_numbers">Zadej čísla</string>
+    <string name="language_title">Jazyk</string>
+    <string name="language_system">Podle systému</string>
+    <string name="diag_title">Diagnostika</string>
+    <string name="diag_charge">Zbývající náboj: %d mAh</string>
+    <string name="diag_current_charging">Proud: +%d mA (nabíjení)</string>
+    <string name="diag_current_discharging">Proud: %d mA (vybíjení)</string>
+    <string name="diag_calib_none" formatted="false">Kalibrace: zatím ne — objeví se po prvním vypnutí na 1 %</string>
+    <string name="diag_calib">Kalibrace: %1$d mAh (×%2$d)</string>
+    <string name="less_than_minute">méně než minuta</string>
+    <string name="minutes_fmt">%d min</string>
+    <string name="hours_fmt">%1$d h %2$d min</string>
+    <string name="state_charging">Nabíjí se</string>
+    <string name="state_battery">Na baterii</string>
+    <string name="state_starting">Služba se spouští…</string>
+    <string name="hero_watching">Sledování běží. Upozorním při %d %%.</string>
+    <string name="hero_estimate">Do vypnutí zbývá ≈ %s</string>
+    <string name="notif_watching">Sleduji baterii</string>
+    <string name="notif_watching_level">Sleduji: %d %%</string>
+    <string name="notif_charging_level">Nabíjí se, %d %%</string>
+    <string name="notif_off_in">Vypne se za ~%s</string>
+    <string name="notif_low">Baterie %d %% — dej ji nabíjet</string>
+    <string name="notif_plug_hint">Připoj nabíječku — oznámení samo zmizí</string>
+    <string name="channel_status">Sledování baterie</string>
+    <string name="channel_alert">Brzy se vypne</string>
+</resources>

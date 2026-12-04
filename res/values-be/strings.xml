@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_test">Тэст</string>
+    <string name="alert_close">Закрыць</string>
+    <string name="alert_countdown_title">Тэлефон выключыцца праз</string>
+    <string name="alert_now">зараз</string>
+    <string name="alert_charge">Пастаў тэлефон на зарадку</string>
+    <string name="alert_low_title">Батарэя амаль разраджаная</string>
+    <string name="alert_minutes_left">≈ %d хв да выключэння</string>
+    <string name="test_title">Праверка</string>
+    <string name="test_desc">Пакажа экран адліку на 30 секунд. Для другога тэсту заблакуй тэлефон адразу пасля націску.</string>
+    <string name="test_now">Тэст: адлік 30 секунд</string>
+    <string name="test_delayed">Тэст праз 15 секунд</string>
+    <string name="test_delayed_toast">Заблакуй экран — праз 15 с з\'явіцца адлік</string>
+    <string name="perms_title">Дазволы</string>
+    <string name="perm_notifications">Апавяшчэнні</string>
+    <string name="perm_overlay">Па-над іншымі вокнамі</string>
+    <string name="perm_battery">Без абмежаванняў батарэі</string>
+    <string name="perm_fullscreen">Поўнаэкранныя апавяшчэнні</string>
+    <string name="perms_grant">Даць дазволы</string>
+    <string name="settings_title">Налады</string>
+    <string name="settings_warn" formatted="false">Папярэджваць пры зарадзе, %</string>
+    <string name="settings_countdown">Пачынаць адлік за столькі секунд да выключэння</string>
+    <string name="save">Захаваць</string>
+    <string name="saved">Захавана</string>
+    <string name="enter_numbers">Увядзі лікі</string>
+    <string name="language_title">Мова</string>
+    <string name="language_system">Як у сістэме</string>
+    <string name="diag_title">Дыягностыка</string>
+    <string name="diag_charge">Рэшта зараду: %d мА·г</string>
+    <string name="diag_current_charging">Ток: +%d мА (зарад)</string>
+    <string name="diag_current_discharging">Ток: %d мА (разрад)</string>
+    <string name="diag_calib_none" formatted="false">Каліброўка: яшчэ няма — з\'явіцца пасля першага выключэння на 1%</string>
+    <string name="diag_calib">Каліброўка: %1$d мА·г (×%2$d)</string>
+    <string name="less_than_minute">менш за хвіліну</string>
+    <string name="minutes_fmt">%d хв</string>
+    <string name="hours_fmt">%1$d г %2$d хв</string>
+    <string name="state_charging">Зараджаецца</string>
+    <string name="state_battery">Ад батарэі</string>
+    <string name="state_starting">Служба запускаецца…</string>
+    <string name="hero_watching">Сачэнне працуе. Папярэджу пры %d%%.</string>
+    <string name="hero_estimate">Да выключэння ≈ %s</string>
+    <string name="notif_watching">Сачу за батарэяй</string>
+    <string name="notif_watching_level">Сачу: %d%%</string>
+    <string name="notif_charging_level">Зараджаецца, %d%%</string>
+    <string name="notif_off_in">Выключыцца праз ~%s</string>
+    <string name="notif_low">Батарэя %d%% — пастаў на зарадку</string>
+    <string name="notif_plug_hint">Падключы зарадку — апавяшчэнне знікне само</string>
+    <string name="channel_status">Сачэнне за батарэяй</string>
+    <string name="channel_alert">Хутка выключыцца</string>
+</resources>
