@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     private final TextView[] permIcon = new TextView[4];
     private Button permBtn;
     private View permCard, testCard, diagCard;
+    private TextView testDesc;
     private final View[] permRow = new View[4];
 
     @Override
@@ -92,7 +93,8 @@ public class MainActivity extends Activity {
     }
 
     private View testCard() {
-        LinearLayout c = m.sectionCard(getString(R.string.test_title), getString(R.string.test_desc));
+        LinearLayout c = m.sectionCard(getString(R.string.test_title), "");
+        testDesc = (TextView) c.getChildAt(1); // filled in refresh(), follows the countdown setting
         // Two buttons side by side keep the card short.
         LinearLayout row = new LinearLayout(this);
         Button t1 = m.filledButton(getString(R.string.test_now_short));
@@ -200,6 +202,9 @@ public class MainActivity extends Activity {
             } else {
                 heroState.setText(R.string.state_starting);
             }
+
+            testDesc.setText(getString(R.string.test_desc,
+                    WatchService.countdownLabel(MainActivity.this, prefs.getInt("countdownStart", 120))));
 
             boolean[] st = permState();
             boolean all = true;

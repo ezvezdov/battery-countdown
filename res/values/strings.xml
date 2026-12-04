@@ -9,7 +9,7 @@
     <string name="alert_low_title">Battery almost empty</string>
     <string name="alert_time_left">≈ %s until shutdown</string>
     <string name="test_title">Test</string>
-    <string name="test_desc">Shows the countdown screen for 30 seconds. For the second test, lock the phone right after tapping.</string>
+    <string name="test_desc">Shows the countdown screen for %s, as set in Settings. For the second test, lock the phone right after tapping.</string>
     <string name="test_delayed_toast">Lock the screen — the countdown will appear in 15 s</string>
     <string name="perms_title">Permissions</string>
     <string name="perm_notifications">Notifications</string>

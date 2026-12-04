@@ -8,7 +8,7 @@
     <string name="alert_low_title">Baterie je skoro vybitá</string>
     <string name="alert_time_left">≈ %s do vypnutí</string>
     <string name="test_title">Vyzkoušet</string>
-    <string name="test_desc">Zobrazí obrazovku odpočtu na 30 sekund. U druhého testu zamkni telefon hned po klepnutí.</string>
+    <string name="test_desc">Zobrazí obrazovku odpočtu na %s podle nastavení. U druhého testu zamkni telefon hned po klepnutí.</string>
     <string name="test_delayed_toast">Zamkni obrazovku — odpočet se objeví za 15 s</string>
     <string name="perms_title">Oprávnění</string>
     <string name="perm_notifications">Oznámení</string>

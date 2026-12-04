@@ -8,7 +8,7 @@
     <string name="alert_low_title">Батарэя амаль разраджаная</string>
     <string name="alert_time_left">≈ %s да выключэння</string>
     <string name="test_title">Праверка</string>
-    <string name="test_desc">Пакажа экран адліку на 30 секунд. Для другога тэсту заблакуй тэлефон адразу пасля націску.</string>
+    <string name="test_desc">Пакажа экран адліку на %s, як зададзена ў наладах. Для другога тэсту заблакуй тэлефон адразу пасля націску.</string>
     <string name="test_delayed_toast">Заблакуй экран — праз 15 с з\'явіцца адлік</string>
     <string name="perms_title">Дазволы</string>
     <string name="perm_notifications">Апавяшчэнні</string>
