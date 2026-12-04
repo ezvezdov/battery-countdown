@@ -182,15 +182,18 @@ public class SettingsActivity extends Activity {
         LinearLayout c = m.card(m.surfaceContainer);
         c.setPadding(m.dp(20), m.dp(8), m.dp(20), m.dp(8));
         String cur = Lang.current(this);
-        java.util.Locale ui = getResources().getConfiguration().getLocales().get(0);
         // The phone's own language (not the app's per-app override).
         java.util.Locale sys = getSystemService(android.app.LocaleManager.class).getSystemLocales().get(0);
         for (int i = 0; i < Lang.TAGS.length; i++) {
             String tag = Lang.TAGS[i];
             String headline, supporting;
             if (i == 0) {
-                headline = getString(R.string.language_system);
-                supporting = cap(sys.getDisplayLanguage(ui));      // e.g. "English"
+                // Written in the phone's language, not the app's: it describes the system choice.
+                // (Unsupported phone languages fall back to English via values/.)
+                android.content.res.Configuration sc = new android.content.res.Configuration(getResources().getConfiguration());
+                sc.setLocales(new android.os.LocaleList(sys));
+                headline = createConfigurationContext(sc).getString(R.string.language_system);
+                supporting = cap(sys.getDisplayLanguage(sys));     // e.g. "English", "Čeština"
             } else {
                 headline = Lang.NATIVE_NAMES[i]; // native name only, no translation underneath
                 supporting = null;
