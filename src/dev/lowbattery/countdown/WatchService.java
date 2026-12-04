@@ -317,8 +317,9 @@ public class WatchService extends Service {
     private void startTest() {
         testMode = true;
         mode = MODE_COUNTDOWN;
-        displaySec = 30;
-        countdownTotal = 30;
+        // Same length as the real countdown, so the test shows what you will actually see.
+        displaySec = countdownStart();
+        countdownTotal = displaySec;
         hidden = false;
         showAlert();
         updateTicking();
