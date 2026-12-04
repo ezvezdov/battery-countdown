@@ -50,4 +50,9 @@
     <string name="countdown_title">Հետհաշվարկ</string>
     <string name="countdown_desc">Սկսել հետհաշվարկը անջատումից %s առաջ</string>
     <string name="seconds_fmt">%d վ</string>
+    <string name="custom_enter">Մուտքագրել ձեռքով</string>
+    <string name="custom_selected">Իմ արժեքը՝ %s</string>
+    <string name="custom_range">%1$d-ից %2$d</string>
+    <string name="unit_percent" formatted="false">%</string>
+    <string name="unit_seconds">վայրկյան</string>
 </resources>

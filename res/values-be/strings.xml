@@ -50,4 +50,9 @@
     <string name="countdown_title">Зваротны адлік</string>
     <string name="countdown_desc">Пачаць адлік за %s да выключэння</string>
     <string name="seconds_fmt">%d с</string>
+    <string name="custom_enter">Увесці ўручную</string>
+    <string name="custom_selected">Сваё: %s</string>
+    <string name="custom_range">Ад %1$d да %2$d</string>
+    <string name="unit_percent" formatted="false">%</string>
+    <string name="unit_seconds">секунд</string>
 </resources>

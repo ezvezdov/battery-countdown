@@ -50,4 +50,9 @@
     <string name="countdown_title">Odpočet</string>
     <string name="countdown_desc">Začít odpočítávat %s před vypnutím</string>
     <string name="seconds_fmt">%d s</string>
+    <string name="custom_enter">Zadat ručně</string>
+    <string name="custom_selected">Vlastní: %s</string>
+    <string name="custom_range">Od %1$d do %2$d</string>
+    <string name="unit_percent" formatted="false">%</string>
+    <string name="unit_seconds">sekund</string>
 </resources>
