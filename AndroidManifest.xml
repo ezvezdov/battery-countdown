@@ -32,6 +32,12 @@
         </activity>
 
         <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:theme="@android:style/Theme.DeviceDefault.DayNight" />
+
+        <activity
             android:name=".AlertActivity"
             android:exported="false"
             android:showWhenLocked="true"
