@@ -76,7 +76,7 @@ public class SettingsActivity extends Activity {
     }
 
     private String duration(int sec) {
-        return sec < 60 ? getString(R.string.seconds_fmt, sec) : getString(R.string.minutes_fmt, sec / 60);
+        return WatchService.countdownLabel(this, sec);
     }
 
     interface Label { String of(int v); }

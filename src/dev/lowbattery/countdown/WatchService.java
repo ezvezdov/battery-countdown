@@ -397,6 +397,13 @@ public class WatchService extends Service {
         return c.getString(R.string.hours_fmt, min / 60, min % 60);
     }
 
+    /** Countdown length for labels: "30 s", "2 min", "1 min 30 s" (localized). */
+    static String countdownLabel(Context c, int sec) {
+        if (sec < 60) return c.getString(R.string.seconds_fmt, sec);
+        String min = c.getString(R.string.minutes_fmt, sec / 60);
+        return sec % 60 == 0 ? min : min + " " + c.getString(R.string.seconds_fmt, sec % 60);
+    }
+
     static String fmt(double sec) {
         int s = (int) Math.ceil(Math.max(0, sec));
         return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
