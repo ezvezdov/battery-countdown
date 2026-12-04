@@ -34,6 +34,7 @@ turning the display on by itself.
 - **Wakes the screen and shows over the lock screen**, so you see it even if the phone was lying idle.
 - **Disappears by itself** as soon as you plug in the charger.
 - **Silent by design** — no sounds or vibration, just the screen.
+- **No permanent notification** — the background service runs without cluttering the shade or the status bar.
 - **Time-to-shutdown estimate** from the real charge and discharge current, which **learns your phone's actual shutdown point** after the first time it dies at 1%.
 - **Material 3 / Material You** UI with dynamic colors from your wallpaper, dark and light theme, themed (monochrome) icon, predictive back gesture.
 - **6 languages**: Čeština, English, Беларуская, Русский, Українська, Հայերեն — follows the phone language or can be picked in Settings (unsupported languages fall back to English).
@@ -46,6 +47,7 @@ Android itself shuts the phone down when the reported level reaches 0%, and an a
 delay that. What an app *can* do is see it coming:
 
 1. A small foreground service listens to battery updates (cheap — it only wakes up every second once the battery is low).
+   Android requires a notification for it, so it is posted to a channel with importance *none*: it never shows up.
 2. It reads the remaining charge (`BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER`, µAh) and the current
    (`BATTERY_PROPERTY_CURRENT_NOW`, µA), smooths the current, and estimates the seconds left until the shutdown point.
 3. The shutdown point is guessed from how much charge one percent took. After the phone actually dies at 1%,
@@ -82,7 +84,7 @@ The script installs the app and grants all permissions below via `adb`, so there
 
 | Permission | Why |
 |---|---|
-| Notifications | the persistent "watching the battery" notification and the alert notification |
+| Notifications | the low-battery alert notification (the background service's own notification is hidden) |
 | Display over other apps | lets the background service open the full-screen countdown |
 | Full-screen notifications | shows the countdown over the lock screen and turns the screen on |
 | Unrestricted battery usage | keeps the service alive when Battery Saver kicks in at low battery (exactly when it matters) |
