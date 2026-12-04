@@ -17,9 +17,10 @@ import java.util.Locale;
  */
 final class Lang {
     /** "" = follow the system. */
-    static final String[] TAGS = {"", "en", "ru", "uk", "be", "cs", "hy"};
+    // Alphabetical by native name (Latin, then Cyrillic, then Armenian), like Android's own picker.
+    static final String[] TAGS = {"", "cs", "en", "be", "ru", "uk", "hy"};
     /** Language names in their own language (index 0 is filled from resources). */
-    static final String[] NATIVE_NAMES = {null, "English", "Русский", "Українська", "Беларуская", "Čeština", "Հայերեն"};
+    static final String[] NATIVE_NAMES = {null, "Čeština", "English", "Беларуская", "Русский", "Українська", "Հայերեն"};
 
     private Lang() {}
 
