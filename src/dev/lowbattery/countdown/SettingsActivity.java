@@ -8,12 +8,10 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import static dev.lowbattery.countdown.M3.MATCH;
 import static dev.lowbattery.countdown.M3.WRAP;
@@ -60,19 +58,47 @@ public class SettingsActivity extends Activity {
 
     private View alertsCard() {
         LinearLayout c = m.sectionCard(getString(R.string.alerts_title), null);
-        c.addView(m.bodyMedium(getString(R.string.settings_warn), m.onSurfaceVariant), lp(MATCH, WRAP, m.dp(16)));
-        warnEdit = m.outlinedField(prefs.getInt("warnLevel", 3));
-        c.addView(warnEdit, lp(MATCH, WRAP, m.dp(8)));
-        c.addView(m.bodyMedium(getString(R.string.settings_countdown), m.onSurfaceVariant),
-                lp(MATCH, WRAP, m.dp(16)));
-        cdEdit = m.outlinedField(prefs.getInt("countdownStart", 120));
-        c.addView(cdEdit, lp(MATCH, WRAP, m.dp(8)));
-        Button save = m.tonalButton(getString(R.string.save));
-        save.setOnClickListener(v -> save());
-        LinearLayout.LayoutParams p = lp(WRAP, WRAP, m.dp(16));
-        p.gravity = Gravity.END;
-        c.addView(save, p);
+        warnEdit = numberRow(c, getString(R.string.settings_warn), "warnLevel", 3, 1, 50, m.dp(12));
+        cdEdit = numberRow(c, getString(R.string.settings_countdown), "countdownStart", 120, 10, 3600, m.dp(8));
         return c;
+    }
+
+    /**
+     * Label on the left, compact outlined field on the right. Saves as soon as the value is
+     * valid (no Save button); on leaving the field an out-of-range value is clamped.
+     */
+    private EditText numberRow(LinearLayout parent, String label, String key, int def, int min, int max, int top) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = m.bodyLarge(label, m.onSurface);
+        t.setPadding(0, 0, m.dp(16), 0);
+        row.addView(t, new LinearLayout.LayoutParams(0, WRAP, 1));
+        EditText e = m.outlinedField(prefs.getInt(key, def));
+        e.setGravity(Gravity.CENTER);
+        e.setPadding(m.dp(8), m.dp(12), m.dp(8), m.dp(12));
+        e.setSelectAllOnFocus(true);
+        row.addView(e, new LinearLayout.LayoutParams(m.dp(88), WRAP));
+        e.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            public void afterTextChanged(android.text.Editable s) {
+                try {
+                    int v = Integer.parseInt(s.toString().trim());
+                    if (v >= min && v <= max) prefs.edit().putInt(key, v).apply();
+                } catch (NumberFormatException ignored) {}
+            }
+        });
+        e.setOnFocusChangeListener((v, has) -> {
+            if (has) return;
+            int val;
+            try { val = Integer.parseInt(e.getText().toString().trim()); }
+            catch (NumberFormatException ex) { val = prefs.getInt(key, def); }
+            val = Math.max(min, Math.min(max, val));
+            prefs.edit().putInt(key, val).apply();
+            e.setText(String.valueOf(val));
+        });
+        parent.addView(row, lp(MATCH, WRAP, top));
+        return e;
     }
 
     private View languageCard() {
@@ -98,19 +124,5 @@ public class SettingsActivity extends Activity {
             c.addView(row, p);
         }
         return c;
-    }
-
-    private void save() {
-        try {
-            int w = Integer.parseInt(warnEdit.getText().toString().trim());
-            int c = Integer.parseInt(cdEdit.getText().toString().trim());
-            prefs.edit().putInt("warnLevel", Math.max(1, Math.min(50, w)))
-                    .putInt("countdownStart", Math.max(10, Math.min(3600, c))).apply();
-            warnEdit.clearFocus();
-            cdEdit.clearFocus();
-            Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
-        } catch (NumberFormatException e) {
-            Toast.makeText(this, R.string.enter_numbers, Toast.LENGTH_SHORT).show();
-        }
     }
 }

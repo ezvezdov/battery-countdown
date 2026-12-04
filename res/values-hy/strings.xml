@@ -19,9 +19,6 @@
     <string name="settings_title">Կարգավորումներ</string>
     <string name="settings_warn" formatted="false">Զգուշացնել լիցքի այս մակարդակում, %</string>
     <string name="settings_countdown">Սկսել հետհաշվարկը անջատումից այսքան վայրկյան առաջ</string>
-    <string name="save">Պահել</string>
-    <string name="saved">Պահված է</string>
-    <string name="enter_numbers">Մուտքագրիր թվեր</string>
     <string name="language_title">Լեզու</string>
     <string name="language_system">Ինչպես համակարգում</string>
     <string name="diag_title">Ախտորոշում</string>

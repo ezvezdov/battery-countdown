@@ -19,9 +19,6 @@
     <string name="settings_title">Налаштування</string>
     <string name="settings_warn" formatted="false">Попереджати при заряді, %</string>
     <string name="settings_countdown">Починати відлік за стільки секунд до вимкнення</string>
-    <string name="save">Зберегти</string>
-    <string name="saved">Збережено</string>
-    <string name="enter_numbers">Введи числа</string>
     <string name="language_title">Мова</string>
     <string name="language_system">Як у системі</string>
     <string name="diag_title">Діагностика</string>

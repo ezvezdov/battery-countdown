@@ -20,9 +20,6 @@
     <string name="settings_title">Settings</string>
     <string name="settings_warn" formatted="false">Warn at battery level, %</string>
     <string name="settings_countdown">Start the countdown this many seconds before shutdown</string>
-    <string name="save">Save</string>
-    <string name="saved">Saved</string>
-    <string name="enter_numbers">Enter numbers</string>
     <string name="language_title">Language</string>
     <string name="language_system">System default</string>
     <string name="diag_title">Diagnostics</string>

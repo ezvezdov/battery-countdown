@@ -19,9 +19,6 @@
     <string name="settings_title">Nastavení</string>
     <string name="settings_warn" formatted="false">Upozornit při nabití, %</string>
     <string name="settings_countdown">Spustit odpočet tolik sekund před vypnutím</string>
-    <string name="save">Uložit</string>
-    <string name="saved">Uloženo</string>
-    <string name="enter_numbers">Zadej čísla</string>
     <string name="language_title">Jazyk</string>
     <string name="language_system">Podle systému</string>
     <string name="diag_title">Diagnostika</string>
