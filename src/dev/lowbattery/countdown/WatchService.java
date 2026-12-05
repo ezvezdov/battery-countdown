@@ -460,6 +460,23 @@ public class WatchService extends Service {
         return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
     }
 
+    /**
+     * Android 16+: ask for a Live Update (status bar chip). Countdown: a system-ticking timer in the
+     * chip, so no per-second updates are needed. Warning: the battery level. Older Android versions
+     * never call this.
+     */
+    private void promote(Notification.Builder b) {
+        b.setRequestPromotedOngoing(true);
+        if (mode == MODE_COUNTDOWN) {
+            b.setUsesChronometer(true)
+                    .setChronometerCountDown(true)
+                    .setShowWhen(true)
+                    .setWhen(System.currentTimeMillis() + Math.round(Math.max(0, displaySec)) * 1000L);
+        } else {
+            b.setShortCriticalText(level + "%");
+        }
+    }
+
     private void postAlertNotification() {
         if (mode == MODE_NONE) return;
         Intent open = new Intent(this, AlertActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -478,7 +495,12 @@ public class WatchService extends Service {
                 .setOnlyAlertOnce(true)
                 .setContentIntent(pi);
         if (!hidden) b.setFullScreenIntent(pi, true);
-        getSystemService(NotificationManager.class).notify(NOTIF_ALERT, b.build());
+        if (Build.VERSION.SDK_INT >= 36) promote(b);
+        Notification n = b.build();
+        if (Build.VERSION.SDK_INT >= 36 && !n.hasPromotableCharacteristics()) {
+            Log.w(TAG, "alert notification is not promotable to a Live Update");
+        }
+        getSystemService(NotificationManager.class).notify(NOTIF_ALERT, n);
     }
 
     // ------------------------------------------------------------------ plumbing
