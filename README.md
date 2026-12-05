@@ -59,7 +59,8 @@ delay that. What an app *can* do is see it coming:
 
 ## Requirements
 
-- Android 11 or newer (developed and tested on a **Pixel 9 with Android 17**).
+- Android 11 or newer. Developed and tested on a **Pixel 9 with Android 17**, and on an
+  **Android 12** emulator with the Galaxy S10e screen (1080×2280, 440 dpi).
 - Works best on phones that report the charge counter and current (Pixels do). Without them, the
   app falls back to timing how long each percent lasted.
 
