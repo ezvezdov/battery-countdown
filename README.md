@@ -35,7 +35,7 @@ turning the display on by itself.
 - **Disappears by itself** as soon as you plug in the charger.
 - **Live Update in the status bar** on Android 16+: a chip with the ticking countdown (or the battery level) next to the clock.
 - **Alert color of your choice**: red, orange, yellow or your wallpaper's accent color.
-- **Silent by design** — no sounds or vibration, just the screen.
+- **Silent by default** — optional vibration and sound (a cue when an alert starts, a tick every second in the last 10 seconds) can be turned on in Settings.
 - **No permanent notification** — nothing runs in the background until an alert is due, so there is no "watching the battery" notification; the only notification is the alert itself.
 - **Time-to-shutdown estimate** from the real charge and discharge current, which **learns your phone's actual shutdown point** after the first time it dies at 1%.
 - **Material 3 / Material You** UI with dynamic colors from your wallpaper, dark and light theme, themed (monochrome) icon, predictive back gesture.
