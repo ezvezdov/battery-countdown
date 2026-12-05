@@ -1,5 +1,7 @@
 package dev.lowbattery.countdown
 
+import android.animation.ArgbEvaluator
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
@@ -7,8 +9,10 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
@@ -55,6 +59,8 @@ class M3(val c: Context) {
     var surfaceContainer = 0
     var surfaceContainerHigh = 0
     var surfaceContainerHighest = 0
+    /** Items of a Settings-style list sit on this, over a surfaceContainer background. */
+    var surfaceBright = 0
     var onSurface = 0
     var onSurfaceVariant = 0
     var outline = 0
@@ -84,6 +90,7 @@ class M3(val c: Context) {
             surfaceContainer = col(android.R.color.system_surface_container_dark)
             surfaceContainerHigh = col(android.R.color.system_surface_container_high_dark)
             surfaceContainerHighest = col(android.R.color.system_surface_container_highest_dark)
+            surfaceBright = col(android.R.color.system_surface_bright_dark)
             onSurface = col(android.R.color.system_on_surface_dark)
             onSurfaceVariant = col(android.R.color.system_on_surface_variant_dark)
             outline = col(android.R.color.system_outline_dark)
@@ -101,6 +108,7 @@ class M3(val c: Context) {
             surfaceContainer = col(android.R.color.system_surface_container_light)
             surfaceContainerHigh = col(android.R.color.system_surface_container_high_light)
             surfaceContainerHighest = col(android.R.color.system_surface_container_highest_light)
+            surfaceBright = col(android.R.color.system_surface_bright_light)
             onSurface = col(android.R.color.system_on_surface_light)
             onSurfaceVariant = col(android.R.color.system_on_surface_variant_light)
             outline = col(android.R.color.system_outline_light)
@@ -126,6 +134,7 @@ class M3(val c: Context) {
             surfaceContainer = col(android.R.color.system_neutral1_800)
             surfaceContainerHigh = col(android.R.color.system_neutral1_800)
             surfaceContainerHighest = col(android.R.color.system_neutral1_700)
+            surfaceBright = col(android.R.color.system_neutral1_700)
             onSurface = col(android.R.color.system_neutral1_100)
             onSurfaceVariant = col(android.R.color.system_neutral2_200)
             outline = col(android.R.color.system_neutral2_400)
@@ -143,6 +152,7 @@ class M3(val c: Context) {
             surfaceContainer = col(android.R.color.system_neutral1_50)
             surfaceContainerHigh = col(android.R.color.system_neutral1_100)
             surfaceContainerHighest = col(android.R.color.system_neutral1_100)
+            surfaceBright = col(android.R.color.system_neutral1_10)
             onSurface = col(android.R.color.system_neutral1_900)
             onSurfaceVariant = col(android.R.color.system_neutral2_700)
             outline = col(android.R.color.system_neutral2_500)
@@ -160,6 +170,7 @@ class M3(val c: Context) {
             surface = 0xFF141218.toInt(); surfaceContainerLow = 0xFF1D1B20.toInt()
             surfaceContainer = 0xFF211F26.toInt(); surfaceContainerHigh = 0xFF2B2930.toInt()
             surfaceContainerHighest = 0xFF36343B.toInt()
+            surfaceBright = 0xFF3B383E.toInt()
             onSurface = 0xFFE6E0E9.toInt(); onSurfaceVariant = 0xFFCAC4D0.toInt()
             outline = 0xFF938F99.toInt(); outlineVariant = 0xFF49454F.toInt(); error = 0xFFF2B8B5.toInt()
         } else {
@@ -169,6 +180,7 @@ class M3(val c: Context) {
             surface = 0xFFFEF7FF.toInt(); surfaceContainerLow = 0xFFF7F2FA.toInt()
             surfaceContainer = 0xFFF3EDF7.toInt(); surfaceContainerHigh = 0xFFECE6F0.toInt()
             surfaceContainerHighest = 0xFFE6E0E9.toInt()
+            surfaceBright = 0xFFFEF7FF.toInt()
             onSurface = 0xFF1D1B20.toInt(); onSurfaceVariant = 0xFF49454F.toInt()
             outline = 0xFF79747E.toInt(); outlineVariant = 0xFFCAC4D0.toInt(); error = 0xFFB3261E.toInt()
         }
@@ -303,12 +315,13 @@ class M3(val c: Context) {
 
     /**
      * Edge-to-edge scrolling screen: content scrolls behind the transparent gesture bar
-     * (no band at the bottom) and under a surface-colored scrim at the status bar.
-     * Calls setContentView and returns the vertical container to fill.
+     * (no band at the bottom). Without [header], it scrolls under a scrim at the status bar;
+     * with one, the header (e.g. [topBar]) stays pinned below the status bar, like in the
+     * Settings app. Calls setContentView and returns the vertical container to fill.
      */
-    fun setupScreen(a: Activity): LinearLayout {
+    fun setupScreen(a: Activity, background: Int = surface, header: View? = null): LinearLayout {
         val w = a.window
-        w.decorView.setBackgroundColor(surface)
+        w.decorView.setBackgroundColor(background)
         w.isNavigationBarContrastEnforced = false
         // Android 15+ is edge-to-edge by default; older versions need it requested explicitly,
         // otherwise the insets listener below never runs and the content loses its margins.
@@ -323,27 +336,123 @@ class M3(val c: Context) {
         w.insetsController?.setSystemBarsAppearance(if (dark) 0 else lightBars, lightBars)
 
         val frame = FrameLayout(a)
-        frame.setBackgroundColor(surface)
+        frame.setBackgroundColor(background)
         val sv = ScrollView(a)
         sv.clipToPadding = false
         sv.isVerticalScrollBarEnabled = false // no scrollbar flash when a screen opens
         val root = LinearLayout(a)
         root.orientation = LinearLayout.VERTICAL
         sv.addView(root)
-        val scrim = View(a)
-        scrim.setBackgroundColor(surface)
-        frame.addView(sv, FrameLayout.LayoutParams(MATCH, MATCH))
-        frame.addView(scrim, FrameLayout.LayoutParams(MATCH, 0))
         val side = dp(16)
-        frame.setOnApplyWindowInsetsListener { _, insets ->
-            val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
-            sv.setPadding(side, i.top, side, i.bottom + side)
-            scrim.layoutParams.height = i.top
-            scrim.requestLayout()
-            WindowInsets.CONSUMED
+        if (header == null) {
+            val scrim = View(a)
+            scrim.setBackgroundColor(background)
+            frame.addView(sv, FrameLayout.LayoutParams(MATCH, MATCH))
+            frame.addView(scrim, FrameLayout.LayoutParams(MATCH, 0))
+            frame.setOnApplyWindowInsetsListener { _, insets ->
+                val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+                sv.setPadding(side, i.top, side, i.bottom + side)
+                scrim.layoutParams.height = i.top
+                scrim.requestLayout()
+                WindowInsets.CONSUMED
+            }
+        } else {
+            val col = LinearLayout(a)
+            col.orientation = LinearLayout.VERTICAL
+            col.addView(header, LinearLayout.LayoutParams(MATCH, WRAP))
+            col.addView(sv, LinearLayout.LayoutParams(MATCH, 0, 1f))
+            frame.addView(col, FrameLayout.LayoutParams(MATCH, MATCH))
+            frame.setOnApplyWindowInsetsListener { _, insets ->
+                val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+                col.setPadding(i.left, i.top, i.right, 0)
+                sv.setPadding(side, 0, side, i.bottom + side)
+                WindowInsets.CONSUMED
+            }
         }
         a.setContentView(frame)
         return root
+    }
+
+    // ---------------------------------------------------------------- Settings-app style (Android 16+)
+
+    /** Top app bar of the Settings app: round tonal back button and the page title. */
+    fun topBar(a: Activity, title: String, backDescription: String): View {
+        val bar = LinearLayout(a)
+        bar.gravity = Gravity.CENTER_VERTICAL
+        bar.minimumHeight = dp(56)
+        val back = ImageButton(a).apply {
+            setImageResource(R.drawable.ic_arrow_back)
+            imageTintList = ColorStateList.valueOf(onSurface)
+            contentDescription = backDescription
+            scaleType = ImageView.ScaleType.CENTER
+            background = ripple(shape(surfaceContainerHighest, 100f), onSurface, 100f)
+            setOnClickListener { a.finish() }
+        }
+        bar.addView(back, LinearLayout.LayoutParams(dp(40), dp(40)).apply { leftMargin = dp(24) })
+        bar.addView(text(title, 22f, "google-sans", 400, onSurface), LinearLayout.LayoutParams(0, WRAP, 1f).apply {
+            leftMargin = dp(20)
+            rightMargin = dp(16)
+        })
+        return bar
+    }
+
+    /** Category title above a group: small primary-colored text. */
+    fun groupHeader(text: String, top: Int) = text(text, 14f, "google-sans-text", 500, primary).apply {
+        setPadding(dp(8), top, dp(8), dp(10))
+    }
+
+    /** One item's background in a group: 24dp corners at the group's ends, 4dp between items. */
+    fun groupShape(color: Int, index: Int, count: Int): GradientDrawable {
+        val outer = dp(24).toFloat()
+        val inner = dp(4).toFloat()
+        val t = if (index == 0) outer else inner
+        val b = if (index == count - 1) outer else inner
+        return GradientDrawable().apply {
+            setColor(color)
+            cornerRadii = floatArrayOf(t, t, t, t, b, b, b, b)
+        }
+    }
+
+    /** Adds [items] as one group: each item its own rounded surface, 2dp apart. */
+    fun addGroup(parent: LinearLayout, items: List<View>) {
+        items.forEachIndexed { i, v ->
+            v.background = groupShape(surfaceBright, i, items.size)
+            v.clipToOutline = true // keeps ripples inside the rounded corners
+            parent.addView(v, lp(MATCH, WRAP, if (i == 0) 0 else dp(2)))
+        }
+    }
+
+    /** Pressed-state layer for a clickable area inside a group item (clipped by the item). */
+    fun pressRipple(): Drawable =
+        RippleDrawable(ColorStateList.valueOf((onSurface and 0x00FFFFFF) or 0x1F000000), null, ColorDrawable(Color.WHITE))
+
+    /** A Settings list item: title (16sp) and optional summary (14sp), at least 72dp tall. */
+    class Item(val row: LinearLayout, val text: LinearLayout, val title: TextView, val summary: TextView)
+
+    fun listItem(title: String, summary: String? = null): Item {
+        val row = LinearLayout(c)
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.minimumHeight = dp(72)
+        val texts = LinearLayout(c)
+        texts.orientation = LinearLayout.VERTICAL
+        texts.gravity = Gravity.CENTER_VERTICAL
+        texts.minimumHeight = dp(72)
+        texts.setPadding(dp(16), dp(16), dp(16), dp(16))
+        // The font's natural line height, as in Settings (no extra spacing).
+        val t = text(title, 16f, "google-sans-text", 400, onSurface)
+        val s = text(summary, 14f, "google-sans-text", 400, onSurfaceVariant).apply {
+            visibility = if (summary == null) View.GONE else View.VISIBLE
+        }
+        texts.addView(t)
+        texts.addView(s, lp(MATCH, WRAP, dp(2)))
+        row.addView(texts, LinearLayout.LayoutParams(0, WRAP, 1f))
+        return Item(row, texts, t, s)
+    }
+
+    /** Vertical divider of a two-target item (between "open" and the switch). */
+    fun targetDivider() = View(c).apply {
+        setBackgroundColor(outline)
+        layoutParams = LinearLayout.LayoutParams(max(1, dp(1)), dp(40))
     }
 
     /** M3 linear progress indicator (rounded track, gap between active and track, stop dot). */
@@ -423,62 +532,105 @@ class M3(val c: Context) {
     }
 
     /**
-     * M3 switch: 52x32dp track; on = primary track with a 24dp onPrimary thumb on the right,
-     * off = outlined track with a 16dp outline-colored thumb on the left. A CompoundButton, so
-     * checked state, click toggling and accessibility ("Switch") come for free.
+     * M3 Expressive switch, as in the Android 16+ Settings app: 52x32dp track, 24dp thumb with a
+     * check mark when on (primary track) and a cross when off (outlined track); the thumb slides.
+     * A CompoundButton, so checked state, click toggling and accessibility ("Switch") come for free.
      */
     class Toggle(c: Context, private val m: M3) : CompoundButton(c) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val argb = ArgbEvaluator()
+        private val icon = Path()
+        private var pos = 0f // 0 = off, 1 = on; animated in between
+        private var anim: ValueAnimator? = null
+        private var ready = false // setChecked also runs inside the super constructor
 
         init {
             buttonDrawable = null
             background = null
             isClickable = true // not clickable by default when created without a style
             isFocusable = true
-            minimumWidth = m.dp(52 + 8)
-            minimumHeight = m.dp(48)
+            pos = if (isChecked) 1f else 0f
+            ready = true
         }
 
         override fun onMeasure(w: Int, h: Int) {
-            setMeasuredDimension(m.dp(52 + 8), m.dp(48))
+            setMeasuredDimension(m.dp(12 + 52 + 16), m.dp(48)) // 16dp to the item's edge, as in Settings
         }
 
         override fun getAccessibilityClassName(): CharSequence = Switch::class.java.name
 
         override fun setChecked(checked: Boolean) {
+            val changed = checked != isChecked
             super.setChecked(checked)
-            invalidate() // drawn in onDraw, not by a state-list drawable
+            if (!ready) return // called from the super constructor, before our fields exist
+            val target = if (checked) 1f else 0f
+            anim?.cancel()
+            if (changed && isAttachedToWindow && isLaidOut) {
+                anim = ValueAnimator.ofFloat(pos, target).apply {
+                    duration = 200
+                    addUpdateListener {
+                        pos = it.animatedValue as Float
+                        invalidate()
+                    }
+                    start()
+                }
+            } else {
+                pos = target
+                invalidate()
+            }
         }
 
+        private fun mix(a: Int, b: Int) = argb.evaluate(pos, a, b) as Int
+
         override fun onDraw(cv: Canvas) {
-            val tw = m.dp(52).toFloat()
-            val th = m.dp(32).toFloat()
-            val left = width - tw - m.dp(4)
+            val d = m.density
+            val tw = 52 * d
+            val th = 32 * d
+            val left = m.dp(12).toFloat()
             val top = (height - th) / 2f
             val r = th / 2f
-            val track = RectF(left, top, left + tw, top + th)
-            val alpha = ((if (isEnabled) 1f else 0.38f) * 255).toInt()
+            val alpha = if (isEnabled) 255 else (255 * 0.38f).toInt()
+
+            // track
             p.style = Paint.Style.FILL
-            if (isChecked) {
-                p.color = m.primary
-                p.alpha = alpha
-                cv.drawRoundRect(track, r, r, p)
-                p.color = m.onPrimary
-                p.alpha = alpha
-                cv.drawCircle(track.right - r, track.centerY(), m.dp(12).toFloat(), p)
-            } else {
-                p.color = m.surfaceContainerHighest
-                p.alpha = alpha
-                cv.drawRoundRect(track, r, r, p)
+            p.color = mix(m.surfaceContainerHighest, m.primary)
+            p.alpha = alpha
+            cv.drawRoundRect(left, top, left + tw, top + th, r, r, p)
+            if (pos < 1f) { // outline fades out as the switch turns on
                 p.style = Paint.Style.STROKE
-                p.strokeWidth = m.dp(2).toFloat()
+                p.strokeWidth = 2 * d
                 p.color = m.outline
-                p.alpha = alpha
-                val d = m.dp(1).toFloat()
-                cv.drawRoundRect(RectF(track.left + d, track.top + d, track.right - d, track.bottom - d), r - d, r - d, p)
-                p.style = Paint.Style.FILL
-                cv.drawCircle(track.left + r, track.centerY(), m.dp(8).toFloat(), p)
+                p.alpha = (alpha * (1 - pos)).toInt()
+                cv.drawRoundRect(left + d, top + d, left + tw - d, top + th - d, r - d, r - d, p)
             }
+
+            // thumb
+            val cy = top + r
+            val cx = left + r + (tw - th) * pos
+            p.style = Paint.Style.FILL
+            p.color = mix(m.outline, m.onPrimary)
+            p.alpha = alpha
+            cv.drawCircle(cx, cy, 12 * d, p)
+
+            // icon: cross when off, check mark when on
+            icon.reset()
+            if (pos >= 0.5f) {
+                icon.moveTo(cx - 4.5f * d, cy + 0.2f * d)
+                icon.lineTo(cx - 1.4f * d, cy + 3.2f * d)
+                icon.lineTo(cx + 4.8f * d, cy - 3.0f * d)
+                p.color = m.primary
+            } else {
+                val s = 3.6f * d
+                icon.moveTo(cx - s, cy - s); icon.lineTo(cx + s, cy + s)
+                icon.moveTo(cx + s, cy - s); icon.lineTo(cx - s, cy + s)
+                p.color = m.surfaceContainerHighest
+            }
+            p.alpha = alpha
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = 1.8f * d
+            p.strokeCap = Paint.Cap.ROUND
+            p.strokeJoin = Paint.Join.ROUND
+            cv.drawPath(icon, p)
         }
     }
 
