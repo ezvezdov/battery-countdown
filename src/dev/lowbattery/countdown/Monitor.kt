@@ -10,6 +10,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -93,7 +94,9 @@ object Monitor {
         if (level <= 0) return 5.0
         val bm = ctx.getSystemService(BatteryManager::class.java)
         val cc = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
-        val cur = -bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) // + = discharging
+        // Off the charger the battery can only discharge; the sign of CURRENT_NOW differs between
+        // devices (Pixel: negative while discharging, Poco F1: positive), so use its size only.
+        val cur = abs(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW))
         if (cc <= 0 || cc == Long.MIN_VALUE || cc / level.toDouble() > 200_000) return -1.0
         val zeroCc = prefs(ctx).getLong("zeroCc", Long.MIN_VALUE)
         val rem = if (zeroCc != Long.MIN_VALUE && zeroCc >= 0 && zeroCc < cc + 500_000) {

@@ -24,6 +24,7 @@ import android.widget.Toast
 import dev.lowbattery.countdown.M3.Companion.MATCH
 import dev.lowbattery.countdown.M3.Companion.WRAP
 import dev.lowbattery.countdown.M3.Companion.lp
+import kotlin.math.abs
 
 class MainActivity : Activity() {
     private val h = Handler(Looper.getMainLooper())
@@ -314,8 +315,10 @@ class MainActivity : Activity() {
             val z = prefs.getLong("zeroCc", Long.MIN_VALUE)
             diag.text = listOf(
                 getString(R.string.diag_charge, cc / 1000),
-                if (cur > 0) getString(R.string.diag_current_charging, cur / 1000)
-                else getString(R.string.diag_current_discharging, cur / 1000),
+                // Devices disagree on the sign of CURRENT_NOW (Pixel: negative while discharging,
+                // Poco F1: positive), so the direction comes from the charger state instead.
+                if (plugged) getString(R.string.diag_current_charging, abs(cur) / 1000)
+                else getString(R.string.diag_current_discharging, -abs(cur) / 1000),
                 if (z == Long.MIN_VALUE) getString(R.string.diag_calib_none)
                 else getString(R.string.diag_calib, z / 1000, prefs.getInt("calibrations", 0)),
             ).joinToString("\n")

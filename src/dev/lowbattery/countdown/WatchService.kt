@@ -329,8 +329,9 @@ class WatchService : Service() {
             ccNow = cc
             var cur = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
             if (cur == Long.MIN_VALUE || cur == Int.MIN_VALUE.toLong()) cur = 0
-            // Pixel reports negative current while discharging.
-            currentNow = -cur
+            // The alert runs only off the charger, where the battery can only discharge. Devices
+            // disagree on the sign (Pixel: negative while discharging, Poco F1: positive).
+            currentNow = abs(cur)
             if (currentNow > 0) {
                 emaCurrent = if (emaCurrent <= 0) currentNow.toDouble() else emaCurrent * 0.75 + currentNow * 0.25
             }
