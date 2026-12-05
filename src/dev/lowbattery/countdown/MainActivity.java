@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
         diagCard = diagCard();
         root.addView(diagCard, lp(MATCH, WRAP, m.dp(12)));
 
-        WatchService.ensure(this);
+        WatchService.createChannels(this); // also removes the old "Battery monitoring" channel
     }
 
     // ---------------------------------------------------------------- sections
@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
         Button t2 = m.tonalButton(getString(R.string.test_delayed_short));
         t2.setPadding(m.dp(16), 0, m.dp(16), 0);
         t2.setOnClickListener(v -> {
-            WatchService.send(this, WatchService.ACTION_TEST_DELAYED);
+            Monitor.scheduleDelayedTest(this, 15_000);
             Toast.makeText(this, R.string.test_delayed_toast, Toast.LENGTH_LONG).show();
         });
         LinearLayout.LayoutParams p2 = new LinearLayout.LayoutParams(0, WRAP, 1);
@@ -174,6 +174,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        Monitor.check(this, true); // e.g. the user opens the app at 3%: alert right away
         h.post(refresh);
     }
 

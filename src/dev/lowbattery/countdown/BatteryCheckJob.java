@@ -8,15 +8,13 @@ import android.content.ComponentName;
 import android.content.Context;
 
 /**
- * Android 12 and older only. There the foreground service's notification can't be hidden, so the
- * service runs only while the battery is low. This periodic job (every ~15 min, no notification)
- * checks the battery and starts the service when it is needed.
+ * Periodic battery check (every ~15 min, no notification). When the battery is low, it hands over
+ * to {@link Monitor}'s exact alarms, which check every few minutes and start the alert.
  */
 public class BatteryCheckJob extends JobService {
     private static final int JOB_ID = 1;
 
     static void schedule(Context ctx) {
-        if (!WatchService.onDemand()) return;
         JobScheduler js = ctx.getSystemService(JobScheduler.class);
         if (js.getPendingJob(JOB_ID) != null) return;
         js.schedule(new JobInfo.Builder(JOB_ID, new ComponentName(ctx, BatteryCheckJob.class))
@@ -27,7 +25,7 @@ public class BatteryCheckJob extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters params) {
-        WatchService.ensure(this);
+        Monitor.check(this, false); // jobs may not start foreground services
         return false; // nothing left running
     }
 

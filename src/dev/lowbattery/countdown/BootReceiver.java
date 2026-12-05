@@ -9,10 +9,9 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context ctx, Intent intent) {
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
             // The phone just booted: if the last thing we saw was ~1% on battery,
-            // it most likely died. WatchService uses that to calibrate the "zero" point.
-            ctx.getSharedPreferences(WatchService.PREFS, Context.MODE_PRIVATE)
-                    .edit().putBoolean("justBooted", true).apply();
+            // it most likely died; use that to calibrate the "zero" point.
+            WatchService.calibrateAfterBoot(ctx);
         }
-        WatchService.ensure(ctx);
+        Monitor.check(ctx, true);
     }
 }

@@ -23,27 +23,27 @@ import android.util.Log;
 import java.util.Arrays;
 
 /**
- * Foreground service that watches the battery and, when the phone is about to die,
- * shows a full-screen countdown "phone will turn off in N seconds" (silent: no sound, no vibration).
+ * Runs only while an alert is on screen: the low-battery warning, the shutdown countdown, or a
+ * test. Its foreground notification IS the alert (there is no separate "watching the battery"
+ * notification); {@link Monitor} starts it when the battery reaches the warning level.
  *
  * Time estimate: remaining charge (BatteryManager CHARGE_COUNTER, µAh) above the point
  * where Android shuts down, divided by the smoothed discharge current (CURRENT_NOW, µA).
  * The shutdown point is learned: after the phone dies once at 1%, the last charge counter
  * value we saw is stored as "zeroCc" and used from then on.
+ *
+ * The countdown runs to a fixed deadline, so the status bar timer (Android 16+ Live Update)
+ * ticks on its own; the deadline only moves when the estimate changes noticeably.
  */
 public class WatchService extends Service {
     static final String TAG = "BattCountdown";
     static final String PREFS = "prefs";
-    // The foreground service needs a notification, but it is useless to look at, so it lives in a
-    // channel with IMPORTANCE_NONE: the service keeps running, nothing shows in the shade/status bar.
-    // (A channel's importance can't be changed after creation, hence a new id; the old one is deleted.)
-    static final String CH_STATUS = "service_hidden";
-    static final String CH_STATUS_OLD = "status";
     static final String CH_ALERT = "alert2";
-    static final int NOTIF_STATUS = 1;
+    /** Channels of the old always-on service; deleted so they vanish from the app's settings. */
+    private static final String[] OLD_CHANNELS = {"status", "service_hidden"};
     static final int NOTIF_ALERT = 2;
+    static final String ACTION_ALERT = "dev.lowbattery.countdown.ALERT";
     static final String ACTION_TEST = "dev.lowbattery.countdown.TEST";
-    static final String ACTION_TEST_DELAYED = "dev.lowbattery.countdown.TEST_DELAYED";
     static final String ACTION_HIDE = "dev.lowbattery.countdown.HIDE";
 
     // Alert modes, read by AlertActivity.
@@ -53,13 +53,13 @@ public class WatchService extends Service {
 
     // ---- public state (read by UI) ----
     volatile int level = -1;
-    volatile boolean plugged = true;
+    volatile boolean plugged = false;
     volatile long ccNow = 0;          // µAh
     volatile long currentNow = 0;     // µA (positive = discharging)
     volatile double emaCurrent = 0;   // µA, smoothed
     volatile double estimateSec = -1; // seconds until shutdown, -1 = unknown
     volatile int mode = MODE_NONE;
-    volatile double displaySec = 0;   // countdown value shown
+    volatile double displaySec = 0;   // countdown value shown (= deadline - now)
     volatile double countdownTotal = 30; // value the countdown started from (for the progress bar)
     volatile boolean testMode = false;
     volatile boolean hidden = false;  // user closed the alert screen
@@ -69,57 +69,34 @@ public class WatchService extends Service {
     private BatteryManager bm;
     private PowerManager.WakeLock wl;
 
-    // per-discharge bookkeeping
+    private long deadlineWall = 0;    // System.currentTimeMillis() when the countdown hits 0
     private final long[] ccEntry = new long[102];
     private final long[] timeEntry = new long[102];
     private int lastLevel = -1;
     private int warnedLevel = 999;
     private int tick = 0;
-    private boolean ticking = false;
-    private boolean delayedTestPending = false;
-    // False until the first start command is handled: a test/hide command must not be lost because
-    // onCreate's first battery reading already decided the service isn't needed (Android <= 12).
-    private boolean commandHandled = false;
+    private boolean stopping = false;
 
-    /**
-     * Android 12 and older can't hide a foreground service's notification, so there the service
-     * runs only while the battery is low ("on demand"); a periodic job starts it when needed.
-     */
-    static boolean onDemand() { return Build.VERSION.SDK_INT < 33; }
+    // ------------------------------------------------------------------ starting
 
-    /** Battery level at or below which the service runs on Android <= 12 (with margin to react). */
-    static int activeLevel(Context ctx) {
-        int warn = ctx.getSharedPreferences(PREFS, MODE_PRIVATE).getInt("warnLevel", 3);
-        return Math.max(15, warn + 10);
-    }
-
-    /** Starts the service if it should run now: always on Android 13+, only at low battery before. */
-    static void ensure(Context ctx) {
-        BatteryCheckJob.schedule(ctx);
-        if (onDemand()) {
-            Intent b = ctx.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-            if (b == null) return;
-            int lvl = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
-            int scale = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
-            if (lvl >= 0 && scale > 0) lvl = Math.round(lvl * 100f / scale);
-            boolean plugged = b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
-            if (plugged || lvl < 0 || lvl > activeLevel(ctx)) return; // not needed: no service, no notification
-        }
-        start(ctx);
-    }
-
-    static void start(Context ctx) {
-        try {
-            ctx.startForegroundService(new Intent(ctx, WatchService.class));
-        } catch (RuntimeException e) {
-            // e.g. ForegroundServiceStartNotAllowedException without the overlay permission
-            Log.w(TAG, "could not start service", e);
-        }
+    /** Starts the service for a real low-battery alert. Returns false if Android refused. */
+    static boolean startAlert(Context ctx) {
+        return startWith(ctx, ACTION_ALERT);
     }
 
     static void send(Context ctx, String action) {
-        Intent i = new Intent(ctx, WatchService.class).setAction(action);
-        ctx.startForegroundService(i);
+        startWith(ctx, action);
+    }
+
+    private static boolean startWith(Context ctx, String action) {
+        try {
+            ctx.startForegroundService(new Intent(ctx, WatchService.class).setAction(action));
+            return true;
+        } catch (RuntimeException e) {
+            // e.g. ForegroundServiceStartNotAllowedException when started from the background
+            Log.w(TAG, "could not start service for " + action, e);
+            return false;
+        }
     }
 
     int warnLevel() { return prefs.getInt("warnLevel", 3); }
@@ -132,29 +109,40 @@ public class WatchService extends Service {
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         bm = (BatteryManager) getSystemService(BATTERY_SERVICE);
         resetDischarge();
-        createChannels();
-        startForegroundCompat(getString(R.string.notif_watching));
-        calibrateAfterBoot();
-
-        IntentFilter f = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
-        Intent sticky = registerReceiver(batteryReceiver, f);
-        if (sticky != null) onBattery(sticky);
+        createChannels(this);
+        Monitor.Battery b = Monitor.read(this);
+        level = b.level;
+        plugged = b.plugged;
+        lastLevel = b.level;
+        registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        startForegroundCompat(getString(R.string.notif_watching));
-        String a = intent != null ? intent.getAction() : null;
-        if (ACTION_TEST.equals(a)) startTest();
-        else if (ACTION_TEST_DELAYED.equals(a)) {
-            acquireWakeLock(); // keep the CPU awake while the screen is locked
-            delayedTestPending = true;
-            h.postDelayed(this::startTest, 15_000);
+        stopping = false; // a new command revives a service that was about to stop
+        String a = intent != null ? intent.getAction() : ACTION_ALERT;
+        if (ACTION_TEST.equals(a)) {
+            startTest();
+        } else if (ACTION_HIDE.equals(a)) {
+            hide();
+        } else if (mode == MODE_NONE && !testMode) {
+            // real alert: only if it is still due (the battery may have changed meanwhile)
+            if (!plugged && level >= 0 && level <= warnLevel()) {
+                warnedLevel = level;
+                mode = MODE_WARN;
+                hidden = false;
+            }
         }
-        else if (ACTION_HIDE.equals(a)) hide();
-        commandHandled = true;
-        maybeStop();
-        return START_STICKY;
+        // A service started with startForegroundService() must call startForeground() even if it
+        // is about to stop again, otherwise Android crashes the app.
+        goForeground();
+        if (mode == MODE_NONE) {
+            stopNow();
+        } else {
+            startTicking();
+            if (!hidden) showAlertScreen();
+        }
+        return START_NOT_STICKY;
     }
 
     @Override
@@ -171,11 +159,11 @@ public class WatchService extends Service {
         super.attachBaseContext(Lang.wrap(base));
     }
 
-    /** Language changed (per-app locale or system): rename channels and refresh texts. */
+    /** Language changed (per-app locale or system): rename the channel and refresh texts. */
     @Override
     public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        createChannels();
+        createChannels(this);
         postAlertNotification();
     }
 
@@ -193,40 +181,31 @@ public class WatchService extends Service {
         int lvl = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
         int scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
         if (lvl >= 0 && scale > 0) lvl = Math.round(lvl * 100f / scale);
-        boolean pl = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
-
         boolean wasPlugged = plugged;
         level = lvl;
-        plugged = pl;
+        plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
 
-        if (pl) {
-            if (!wasPlugged || mode != MODE_NONE) onPluggedIn();
-        } else if (lvl >= 0 && lvl != lastLevel) {
+        if (plugged) {
+            // The user did exactly what the alert asked: end everything. A test started while
+            // already charging keeps running; plugging in during the test ends it.
+            if (!testMode || !wasPlugged) onPluggedIn();
+            return;
+        }
+        if (lvl >= 0 && lvl < lastLevel && lvl <= 100) {
             // record where (charge counter / time) each new percent started
-            if (lvl <= 100 && lastLevel > lvl) {
-                readSample();
-                ccEntry[lvl] = ccNow;
-                timeEntry[lvl] = SystemClock.elapsedRealtime();
-            }
+            readSample();
+            ccEntry[lvl] = ccNow;
+            timeEntry[lvl] = SystemClock.elapsedRealtime();
         }
         lastLevel = lvl;
-        updateTicking();
-        maybeStop();
-    }
-
-    /** Android <= 12: stop (and drop the notification) once nothing needs the service. */
-    private void maybeStop() {
-        if (!onDemand() || !commandHandled || testMode || delayedTestPending || mode != MODE_NONE) return;
-        boolean armed = !plugged && level >= 0 && level <= activeLevel(this);
-        if (armed) return;
-        stopForeground(true);
-        stopSelf();
     }
 
     private void onPluggedIn() {
-        if (testMode) return;
+        testMode = false;
         resetDischarge();
         clearAlert();
+        stopNow();
+        Monitor.cancelCheck(this);
     }
 
     private void resetDischarge() {
@@ -237,22 +216,15 @@ public class WatchService extends Service {
         estimateSec = -1;
     }
 
-    private boolean isLow() {
-        return !plugged && level >= 0 && level <= Math.max(warnLevel(), 5);
-    }
+    // ------------------------------------------------------------------ ticking
 
-    /** 1-second ticks only while battery is low (or a test runs); otherwise just broadcasts. */
-    private void updateTicking() {
-        boolean need = isLow() || testMode;
-        if (need && !ticking) {
-            ticking = true;
-            acquireWakeLock();
-            h.post(tickRunnable);
-        } else if (!need && ticking) {
-            ticking = false;
-            h.removeCallbacks(tickRunnable);
-            releaseWakeLock();
-        }
+    private boolean ticking = false;
+
+    private void startTicking() {
+        if (ticking) return;
+        ticking = true;
+        acquireWakeLock();
+        h.post(tickRunnable);
     }
 
     private final Runnable tickRunnable = new Runnable() {
@@ -260,7 +232,7 @@ public class WatchService extends Service {
         public void run() {
             if (!ticking) return;
             try { onTick(); } catch (Exception e) { Log.e(TAG, "tick", e); }
-            h.postDelayed(this, 1000);
+            if (ticking) h.postDelayed(this, 1000);
         }
     };
 
@@ -321,6 +293,20 @@ public class WatchService extends Service {
         return -1;
     }
 
+    private double remaining() {
+        return Math.max(0, (deadlineWall - System.currentTimeMillis()) / 1000.0);
+    }
+
+    private void startCountdown(double seconds) {
+        mode = MODE_COUNTDOWN;
+        deadlineWall = System.currentTimeMillis() + Math.round(seconds * 1000);
+        displaySec = seconds;
+        countdownTotal = Math.max(seconds, 1);
+        hidden = false;
+        postAlertNotification();
+        showAlertScreen();
+    }
+
     private void onTick() {
         tick++;
         if (testMode) { testTick(); return; }
@@ -330,59 +316,54 @@ public class WatchService extends Service {
             readSample();
             estimateSec = computeEstimate();
             saveLastSample();
-            if (mode == MODE_COUNTDOWN && estimateSec >= 0) {
-                displaySec = displaySec * 0.6 + estimateSec * 0.4;
-            }
+            if (mode == MODE_COUNTDOWN && estimateSec >= 0) maybeMoveDeadline(estimateSec);
         }
 
-        // 1) Warning when the level first drops to the threshold (and every percent below it).
+        // 1) Warning at the threshold, and again at every percent below it.
         if (level <= warnLevel() && level < warnedLevel) {
             warnedLevel = level;
             if (mode == MODE_NONE) mode = MODE_WARN;
             hidden = false;
-            showAlert();
+            postAlertNotification();
+            showAlertScreen();
         }
 
         // 2) Countdown when the estimate falls below the threshold (or at 1% with no estimate).
         boolean shouldCount = (estimateSec >= 0 && estimateSec <= countdownStart())
                 || (estimateSec < 0 && level <= 1);
-        if (mode != MODE_COUNTDOWN && shouldCount) {
-            mode = MODE_COUNTDOWN;
-            displaySec = estimateSec >= 0 ? estimateSec : 30;
-            countdownTotal = Math.max(displaySec, 1);
-            hidden = false;
-            showAlert();
-        }
+        if (mode != MODE_COUNTDOWN && shouldCount) startCountdown(estimateSec >= 0 ? estimateSec : 30);
 
-        if (mode == MODE_COUNTDOWN) {
-            displaySec = Math.max(0, displaySec - 1);
-            if (tick % 5 == 0) postAlertNotification();
-        }
+        if (mode == MODE_COUNTDOWN) displaySec = remaining();
+    }
+
+    /**
+     * Move the deadline only when the new estimate differs noticeably (10 s or 15%), and then only
+     * halfway: frequent small re-posts would reset the status bar timer and make it look frozen.
+     */
+    private void maybeMoveDeadline(double estimate) {
+        double rem = remaining();
+        double diff = estimate - rem;
+        if (Math.abs(diff) < Math.max(10, rem * 0.15)) return;
+        deadlineWall += Math.round(diff * 0.5 * 1000);
+        postAlertNotification();
     }
 
     // ------------------------------------------------------------------ test
 
     private void startTest() {
-        delayedTestPending = false;
         testMode = true;
-        mode = MODE_COUNTDOWN;
         // Same length as the real countdown, so the test shows what you will actually see.
-        displaySec = countdownStart();
-        countdownTotal = displaySec;
-        hidden = false;
-        showAlert();
-        updateTicking();
+        startCountdown(countdownStart());
     }
 
     private void testTick() {
+        displaySec = remaining();
         if (displaySec <= 0) {
             testMode = false;
             clearAlert();
-            updateTicking();
-            maybeStop();
-            return;
+            stopNow();
+            Monitor.check(this, true); // the battery may really be low by now
         }
-        displaySec -= 1;
     }
 
     // ------------------------------------------------------------------ calibration
@@ -396,9 +377,10 @@ public class WatchService extends Service {
                 .apply();
     }
 
-    private void calibrateAfterBoot() {
-        if (!prefs.getBoolean("justBooted", false)) return;
-        SharedPreferences.Editor e = prefs.edit().putBoolean("justBooted", false);
+    /** Called once after boot: if the last sample was ~1% on battery, the phone most likely died. */
+    static void calibrateAfterBoot(Context ctx) {
+        SharedPreferences prefs = ctx.getSharedPreferences(PREFS, MODE_PRIVATE);
+        SharedPreferences.Editor e = prefs.edit();
         int lastLevel = prefs.getInt("lastLevel", 100);
         boolean lastPlugged = prefs.getBoolean("lastPlugged", true);
         long lastCc = prefs.getLong("lastCc", 0);
@@ -413,8 +395,7 @@ public class WatchService extends Service {
 
     // ------------------------------------------------------------------ alert UI
 
-    private void showAlert() {
-        postAlertNotification();
+    private void showAlertScreen() {
         if (hidden) return;
         try {
             Intent i = new Intent(this, AlertActivity.class)
@@ -431,6 +412,17 @@ public class WatchService extends Service {
         getSystemService(NotificationManager.class).cancel(NOTIF_ALERT);
         AlertActivity a = AlertActivity.current;
         if (a != null) a.finish();
+    }
+
+    /** Ends the service and removes its (alert) notification. */
+    private void stopNow() {
+        if (stopping) return;
+        stopping = true;
+        ticking = false;
+        h.removeCallbacks(tickRunnable);
+        releaseWakeLock();
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
     }
 
     void hide() {
@@ -460,32 +452,14 @@ public class WatchService extends Service {
         return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
     }
 
-    /**
-     * Android 16+: ask for a Live Update (status bar chip). Countdown: a system-ticking timer in the
-     * chip, so no per-second updates are needed. Warning: the battery level. Older Android versions
-     * never call this.
-     */
-    private void promote(Notification.Builder b) {
-        b.setRequestPromotedOngoing(true);
-        if (mode == MODE_COUNTDOWN) {
-            b.setUsesChronometer(true)
-                    .setChronometerCountDown(true)
-                    .setShowWhen(true)
-                    .setWhen(System.currentTimeMillis() + Math.round(Math.max(0, displaySec)) * 1000L);
-        } else {
-            b.setShortCriticalText(level + "%");
-        }
-    }
-
-    private void postAlertNotification() {
-        if (mode == MODE_NONE) return;
+    private Notification buildAlertNotification() {
         Intent open = new Intent(this, AlertActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent pi = PendingIntent.getActivity(this, 1, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-        String title = mode == MODE_COUNTDOWN
-                ? getString(R.string.notif_off_in, fmt(displaySec))
-                : getString(R.string.notif_low, level);
+        boolean countdown = mode == MODE_COUNTDOWN;
+        String title = countdown
+                ? getString(R.string.alert_countdown_title)
+                : getString(R.string.notif_low, Math.max(level, 0));
         Notification.Builder b = new Notification.Builder(this, CH_ALERT)
                 .setSmallIcon(R.drawable.ic_stat_countdown)
                 .setContentTitle(title)
@@ -494,13 +468,39 @@ public class WatchService extends Service {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(pi);
+        if (countdown) {
+            // A system-ticking countdown to the fixed deadline: in the notification on every
+            // Android version, and in the status bar chip on Android 16+.
+            b.setUsesChronometer(true)
+                    .setChronometerCountDown(true)
+                    .setShowWhen(true)
+                    .setWhen(deadlineWall);
+        }
         if (!hidden) b.setFullScreenIntent(pi, true);
-        if (Build.VERSION.SDK_INT >= 36) promote(b);
+        if (Build.VERSION.SDK_INT >= 36) {
+            // Android 16+ Live Update (status bar chip): the timer above, or the battery level.
+            b.setRequestPromotedOngoing(true);
+            if (!countdown) b.setShortCriticalText(Math.max(level, 0) + "%");
+        }
         Notification n = b.build();
         if (Build.VERSION.SDK_INT >= 36 && !n.hasPromotableCharacteristics()) {
             Log.w(TAG, "alert notification is not promotable to a Live Update");
         }
-        getSystemService(NotificationManager.class).notify(NOTIF_ALERT, n);
+        return n;
+    }
+
+    private void postAlertNotification() {
+        if (mode == MODE_NONE || stopping) return;
+        getSystemService(NotificationManager.class).notify(NOTIF_ALERT, buildAlertNotification());
+    }
+
+    private void goForeground() {
+        Notification n = buildAlertNotification();
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(NOTIF_ALERT, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } else {
+            startForeground(NOTIF_ALERT, n);
+        }
     }
 
     // ------------------------------------------------------------------ plumbing
@@ -508,7 +508,7 @@ public class WatchService extends Service {
     private void acquireWakeLock() {
         if (wl == null) {
             PowerManager pm = getSystemService(PowerManager.class);
-            wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BattCountdown:low");
+            wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BattCountdown:alert");
             wl.setReferenceCounted(false);
         }
         wl.acquire(60 * 60 * 1000L);
@@ -518,40 +518,15 @@ public class WatchService extends Service {
         if (wl != null && wl.isHeld()) wl.release();
     }
 
-    private void createChannels() {
-        NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.deleteNotificationChannel(CH_STATUS_OLD);
-        NotificationChannel s = new NotificationChannel(CH_STATUS, getString(R.string.channel_status),
-                NotificationManager.IMPORTANCE_NONE);
-        s.setShowBadge(false);
-        nm.createNotificationChannel(s);
-        NotificationChannel a = new NotificationChannel(CH_ALERT, getString(R.string.channel_alert),
+    /** The only channel: alerts. Also deletes the channels of the old always-on service. */
+    static void createChannels(Context ctx) {
+        NotificationManager nm = ctx.getSystemService(NotificationManager.class);
+        for (String id : OLD_CHANNELS) nm.deleteNotificationChannel(id);
+        NotificationChannel a = new NotificationChannel(CH_ALERT, ctx.getString(R.string.channel_alert),
                 NotificationManager.IMPORTANCE_HIGH);
         a.setBypassDnd(true);
         a.setSound(null, null); // silent on purpose
         a.enableVibration(false);
         nm.createNotificationChannel(a);
-    }
-
-    private Notification statusNotification(String text) {
-        PendingIntent pi = PendingIntent.getActivity(this, 0,
-                new Intent(this, MainActivity.class),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Builder(this, CH_STATUS)
-                .setSmallIcon(R.drawable.ic_stat_countdown)
-                .setContentTitle("Battery Countdown")
-                .setContentText(text)
-                .setOngoing(true)
-                .setContentIntent(pi)
-                .build();
-    }
-
-    private void startForegroundCompat(String text) {
-        Notification n = statusNotification(text);
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(NOTIF_STATUS, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-        } else {
-            startForeground(NOTIF_STATUS, n);
-        }
     }
 }
