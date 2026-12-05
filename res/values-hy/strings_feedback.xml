@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/vibration-option -->
+<resources>
+    <string name="feedback_title">Ձայն և թրթռում</string>
+    <string name="vibrate_title">Թրթռում</string>
+    <string name="vibrate_desc">Թրթռալ զգուշացման սկզբում և ամեն վայրկյան վերջին 10 վայրկյանում</string>
+    <string name="sound_title">Ձայն</string>
+    <string name="sound_desc">Ազդանշան զգուշացման սկզբում և ամեն վայրկյան վերջին 10 վայրկյանում (զարթուցիչի ձայնաստիճան)</string>
+    <string name="feedback_off">Անջատված է․ լուռ</string>
+</resources>

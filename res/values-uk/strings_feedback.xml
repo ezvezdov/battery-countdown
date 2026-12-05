@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/vibration-option -->
+<resources>
+    <string name="feedback_title">Звук і вібрація</string>
+    <string name="vibrate_title">Вібрація</string>
+    <string name="vibrate_desc">Вібрувати на початку попередження і щосекунди в останні 10 секунд</string>
+    <string name="sound_title">Звук</string>
+    <string name="sound_desc">Сигнал на початку попередження і щосекунди в останні 10 секунд (гучність будильника)</string>
+    <string name="feedback_off">Вимкнено: тихо</string>
+</resources>
