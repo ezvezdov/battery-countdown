@@ -30,7 +30,7 @@
     <string name="state_starting">Ծառայությունը մեկնարկում է…</string>
     <string name="hero_watching">Հետևումը միացված է։ Կզգուշացնեմ %d%%-ում։</string>
     <string name="notif_low">Մարտկոց %d%% — միացրու լիցքավորման</string>
-    <string name="notif_plug_hint">Միացրու լիցքավորիչը — ծանուցումն ինքն իրեն կանհետանա</string>
+    <string name="notif_plug_hint">Միացրու լիցքավորիչը</string>
     <string name="channel_alert">Շուտով կանջատվի</string>
     <string name="alerts_title">Զգուշացումներ</string>
     <string name="back">Հետ</string>

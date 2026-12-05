@@ -20,6 +20,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import android.widget.RemoteViews
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
@@ -539,18 +540,43 @@ class WatchService : Service() {
         val b = Notification.Builder(this, if (popup) CH_ALERT else CH_ALERT_QUIET)
             .setSmallIcon(R.drawable.ic_stat_countdown)
             .setContentTitle(title)
-            .setContentText(getString(R.string.notif_plug_hint))
             .setCategory(Notification.CATEGORY_ALARM)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(pi)
         if (countdown) {
-            // A system-ticking countdown to the fixed deadline: in the notification on every
-            // Android version, and in the status bar chip on Android 16+.
-            b.setUsesChronometer(true)
-                .setChronometerCountDown(true)
-                .setShowWhen(true)
-                .setWhen(deadlineWall)
+            // A countdown the system ticks by itself, to the fixed deadline (Chronometer and
+            // MetricStyle count against elapsedRealtime: the same deadline on that clock).
+            val zero = SystemClock.elapsedRealtime() + (deadlineWall - System.currentTimeMillis())
+            val hint = getString(R.string.notif_plug_hint)
+            if (Build.VERSION.SDK_INT >= 37) {
+                // Android 17+: a big timer in the notification, like the Clock app's stopwatch,
+                // in a system template, so it stays a Live Update (status bar chip) too.
+                b.setStyle(
+                    Notification.MetricStyle()
+                        .addMetric(Notification.Metric(
+                            Notification.Metric.TimeDifference.forTimer(
+                                zero, Notification.Metric.TimeDifference.FORMAT_CHRONOMETER
+                            ), hint
+                        ))
+                        .setCriticalMetric(0)
+                )
+            } else {
+                // The usual small timer in the header; on Android 16 it is also the status bar chip.
+                b.setUsesChronometer(true)
+                    .setChronometerCountDown(true)
+                    .setShowWhen(true)
+                    .setWhen(deadlineWall)
+                    .setContentText(hint)
+                if (Build.VERSION.SDK_INT < 36) {
+                    // No status bar chip before Android 16, so nothing is lost with own layouts:
+                    // a big timer like the Clock app's. (On 16 they would cost the chip.)
+                    b.setStyle(Notification.DecoratedCustomViewStyle())
+                        .setCustomContentView(countdownView(R.layout.notif_countdown, title, zero))
+                        .setCustomBigContentView(countdownView(R.layout.notif_countdown_big, title, zero))
+                        .setCustomHeadsUpContentView(countdownView(R.layout.notif_countdown_big, title, zero))
+                }
+            }
         }
         // The full-screen intent is only the fallback for when the alert screen could not be opened
         // directly. Once it is open, leave it out: SystemUI would otherwise launch it again (and
@@ -566,6 +592,14 @@ class WatchService : Service() {
             Log.w(TAG, "alert notification is not promotable to a Live Update")
         }
         return n
+    }
+
+    /** Notification layout with a countdown the system ticks by itself (no updates from us). */
+    private fun countdownView(layout: Int, title: String, zero: Long) = RemoteViews(packageName, layout).apply {
+        setTextViewText(R.id.n_title, title)
+        setTextViewText(R.id.n_text, getString(R.string.notif_plug_hint))
+        setChronometer(R.id.n_chrono, zero, null, true)
+        setChronometerCountDown(R.id.n_chrono, true)
     }
 
     private fun postAlertNotification() {

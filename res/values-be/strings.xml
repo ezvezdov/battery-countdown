@@ -30,7 +30,7 @@
     <string name="state_starting">Служба запускаецца…</string>
     <string name="hero_watching">Сачэнне працуе. Папярэджу пры %d%%.</string>
     <string name="notif_low">Батарэя %d%% — пастаў на зарадку</string>
-    <string name="notif_plug_hint">Падключы зарадку — апавяшчэнне знікне само</string>
+    <string name="notif_plug_hint">Падключы зарадку</string>
     <string name="channel_alert">Хутка выключыцца</string>
     <string name="alerts_title">Папярэджанні</string>
     <string name="back">Назад</string>

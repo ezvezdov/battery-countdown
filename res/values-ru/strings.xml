@@ -30,7 +30,7 @@
     <string name="state_starting">Служба запускается…</string>
     <string name="hero_watching">Слежение работает. Предупрежу при %d%%.</string>
     <string name="notif_low">Батарея %d%% — поставь на зарядку</string>
-    <string name="notif_plug_hint">Подключи зарядку — уведомление исчезнет само</string>
+    <string name="notif_plug_hint">Подключи зарядку</string>
     <string name="channel_alert">Скоро выключится</string>
     <string name="alerts_title">Предупреждения</string>
     <string name="back">Назад</string>
