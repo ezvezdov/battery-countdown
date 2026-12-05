@@ -65,7 +65,111 @@ public class SettingsActivity extends Activity {
         c.addView(m.divider(), dp);
         setting(c, getString(R.string.countdown_title), "countdownStart", 120, new int[]{30, 60, 120, 300}, 10, 3600,
                 getString(R.string.unit_seconds), this::duration, v -> getString(R.string.countdown_desc, duration(v)), m.dp(16));
+        c.addView(m.divider(), lp(MATCH, Math.max(1, m.dp(1)), m.dp(16)));
+        colorSetting(c);
         return c;
+    }
+
+    private static final int[] COLOR_NAMES = {R.string.color_red, R.string.color_orange,
+            R.string.color_yellow, R.string.color_accent};
+
+    /** Alert screen color: four swatches, the color's name, and a small live preview. */
+    private void colorSetting(LinearLayout parent) {
+        parent.addView(m.titleMedium(getString(R.string.alert_color_title), m.onSurface), lp(MATCH, WRAP, m.dp(16)));
+        TextView name = m.bodyMedium("", m.onSurfaceVariant);
+        parent.addView(name, lp(MATCH, WRAP, m.dp(4)));
+
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        parent.addView(row, lp(MATCH, WRAP, m.dp(12)));
+
+        // preview: a miniature of the alert screen in the chosen colors
+        LinearLayout preview = new LinearLayout(this);
+        preview.setGravity(Gravity.CENTER_VERTICAL);
+        preview.setPadding(m.dp(20), m.dp(16), m.dp(16), m.dp(16));
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        TextView pTitle = m.text(getString(R.string.alert_countdown_title), 14, "google-sans", 400, 0);
+        TextView pBig = m.text("1:47", 40, "google-sans", 500, 0);
+        pBig.setFontFeatureSettings("tnum");
+        texts.addView(pTitle);
+        texts.addView(pBig, lp(WRAP, WRAP, m.dp(4)));
+        preview.addView(texts, new LinearLayout.LayoutParams(0, WRAP, 1));
+        TextView pBtn = m.labelLarge(getString(R.string.alert_close), 0);
+        pBtn.setGravity(Gravity.CENTER);
+        pBtn.setPadding(m.dp(16), m.dp(8), m.dp(16), m.dp(8));
+        preview.addView(pBtn);
+        parent.addView(preview, lp(MATCH, WRAP, m.dp(16)));
+
+        Runnable[] render = new Runnable[1];
+        render[0] = () -> {
+            String cur = AlertColors.key(this);
+            row.removeAllViews();
+            for (int i = 0; i < AlertColors.KEYS.length; i++) {
+                String key = AlertColors.KEYS[i];
+                AlertColors ac = AlertColors.of(key, m);
+                if (key.equals(cur)) name.setText(COLOR_NAMES[i]);
+                Swatch sw = new Swatch(this, ac.bg, ac.onBg, m.onSurface, key.equals(cur));
+                sw.setContentDescription(getString(COLOR_NAMES[i]));
+                sw.setOnClickListener(v -> {
+                    prefs.edit().putString(AlertColors.PREF, key).apply();
+                    render[0].run();
+                });
+                LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(m.dp(48), m.dp(48));
+                if (i > 0) sp.leftMargin = m.dp(12);
+                row.addView(sw, sp);
+            }
+            AlertColors ac = AlertColors.current(this, m);
+            preview.setBackground(m.shape(ac.bg, 16));
+            pTitle.setTextColor(ac.onBg);
+            pBig.setTextColor(ac.onBg);
+            pBtn.setTextColor(ac.onContainer);
+            pBtn.setBackground(m.shape(ac.container, 100));
+        };
+        render[0].run();
+    }
+
+    /** Round color swatch; the selected one gets an outer ring and a check mark. */
+    static class Swatch extends View {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final int fill, mark, ring;
+        private final boolean selected;
+
+        Swatch(android.content.Context c, int fill, int mark, int ring, boolean selected) {
+            super(c);
+            this.fill = fill; this.mark = mark; this.ring = ring; this.selected = selected;
+            setClickable(true);
+            setFocusable(true);
+            setForeground(new android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x33000000 | (ring & 0xFFFFFF)), null,
+                    new android.graphics.drawable.ShapeDrawable(new android.graphics.drawable.shapes.OvalShape())));
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas cv) {
+            float w = getWidth(), cx = w / 2f, cy = getHeight() / 2f, r = w / 2f;
+            float stroke = w * 0.06f;
+            if (selected) {
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth(stroke);
+                p.setColor(ring);
+                cv.drawCircle(cx, cy, r - stroke / 2, p);
+            }
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor(fill);
+            cv.drawCircle(cx, cy, selected ? r - stroke * 2.2f : r, p);
+            if (selected) { // check mark
+                p.setStyle(android.graphics.Paint.Style.STROKE);
+                p.setStrokeWidth(stroke * 1.2f);
+                p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                p.setColor(mark);
+                android.graphics.Path path = new android.graphics.Path();
+                path.moveTo(cx - r * 0.30f, cy);
+                path.lineTo(cx - r * 0.08f, cy + r * 0.22f);
+                path.lineTo(cx + r * 0.32f, cy - r * 0.20f);
+                cv.drawPath(path, p);
+            }
+        }
     }
 
     /** M3 list subheader: small primary-colored label above a group of settings. */
