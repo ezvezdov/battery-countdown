@@ -69,10 +69,26 @@ final class Monitor {
      */
     static boolean countdownDue(Context ctx, Battery b) {
         if (!AlertModes.countdown(ctx) || b.plugged || b.level < 0 || b.level > 5) return false;
-        if (b.level <= 1) return true;
         double est = quickEstimate(ctx, b.level);
-        int start = prefs(ctx).getInt("countdownStart", 120);
-        return est >= 0 && est <= start + 120;
+        if (est < 0) return b.level <= 1; // no estimate possible: start at 1%
+        return est <= countdownStart(ctx) + COUNTDOWN_SLACK_S;
+    }
+
+    /** Started this much early at most, since the next check could come too late otherwise. */
+    static final int COUNTDOWN_SLACK_S = 20;
+
+    static int countdownStart(Context ctx) { return prefs(ctx).getInt("countdownStart", 120); }
+
+    /**
+     * Countdown only: check again shortly before the countdown is due (15 s - 3 min), so it starts
+     * close to the configured "N min before shutdown" rather than up to an interval too early.
+     */
+    private static long countdownCheckDelay(Context ctx, Battery b, long fallback) {
+        if (AlertModes.warn(ctx) || b.level > 5) return fallback;
+        double est = quickEstimate(ctx, b.level);
+        if (est < 0) return fallback;
+        double until = est - countdownStart(ctx) - COUNTDOWN_SLACK_S;
+        return (long) Math.max(15_000, Math.min(fallback, until * 0.8 * 1000));
     }
 
     /** Seconds until shutdown from one instant reading (the service refines it while running). */
@@ -110,7 +126,7 @@ final class Monitor {
         }
         // low but not yet at the warning level: look again soon, sooner when close to it
         int gap = b.level - focusLevel(ctx);
-        scheduleCheck(ctx, gap <= 2 ? 60_000 : 180_000);
+        scheduleCheck(ctx, countdownCheckDelay(ctx, b, gap <= 2 ? 60_000 : 180_000));
     }
 
     static void scheduleCheck(Context ctx, long delayMs) {

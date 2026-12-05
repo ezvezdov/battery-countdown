@@ -137,7 +137,7 @@ public class WatchService extends Service {
                 // warning switched off: start straight with the countdown if it is due
                 readSample();
                 estimateSec = computeEstimate();
-                if (level <= 1 || (estimateSec >= 0 && estimateSec <= countdownStart() + 120)) {
+                if (estimateSec >= 0 ? estimateSec <= countdownStart() + Monitor.COUNTDOWN_SLACK_S : level <= 1) {
                     startCountdown(estimateSec >= 0 ? estimateSec : 30);
                 }
             }
