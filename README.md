@@ -6,7 +6,7 @@
 
 <p align="center">
   A full-screen <b>"your phone will turn off in 0:30"</b> countdown for Android phones that just die at 1%.<br>
-  No root. No Gradle. ~60&nbsp;KB.
+  Written in Kotlin. No root. No Gradle. ~90&nbsp;KB.
 </p>
 
 <p align="center">
@@ -105,17 +105,20 @@ The app has no internet permission and collects nothing.
 
 ## Build
 
-No Gradle and no Android Studio project — just the SDK command-line tools:
+No Gradle and no Android Studio project — just the SDK command-line tools and a Kotlin compiler:
 
 - JDK 17 or newer
 - Android SDK with **build-tools** and an **SDK platform 34+**
   (`ANDROID_HOME` is used if set; otherwise `~/Android/Sdk` / `~/Library/Android/sdk`)
+- Kotlin compiler: `kotlinc` on the `PATH`, `KOTLIN_HOME`, or the one bundled with Android Studio
+  (found automatically in its default install location)
 
 ```bash
 ./build.sh
 ```
 
-This runs `aapt2 → javac → d8 → zipalign → apksigner` and produces `BatteryCountdown.apk` (~60 KB).
+This runs `aapt2 → kotlinc → R8 → zipalign → apksigner` and produces `BatteryCountdown.apk` (~90 KB).
+R8 keeps only the parts of the Kotlin standard library the app uses (rules in `proguard-rules.pro`).
 On the first build a signing key `debug.keystore` is generated. It is not committed — keep it,
 because Android only installs updates signed with the same key.
 
@@ -123,18 +126,22 @@ because Android only installs updates signed with the same key.
 
 ```
 AndroidManifest.xml
-build.sh / install.sh
+build.sh / install.sh / proguard-rules.pro
 src/dev/lowbattery/countdown/
-  Monitor.java          decides when to alert: periodic job + exact alarms, no background service
-  WatchService.java     short-lived service while an alert is shown: estimate, countdown, calibration
-  AlertActivity.java    the red full-screen warning / countdown
-  MainActivity.java     status, tests, missing permissions, diagnostics
-  SettingsActivity.java alert thresholds and language
-  M3.java               small Material 3 toolkit (colors, type, buttons, chips, cards…) without AndroidX
-  Lang.java             per-app language (system setting on Android 13+)
-  BootReceiver.java     resumes the checks after boot, triggers calibration
-  BatteryCheckJob.java  periodic check every ~15 min
-  AlarmReceiver.java    exact-alarm checks at low battery and the delayed test
+  Monitor.kt            decides when to alert: periodic job + exact alarms, no background service
+  WatchService.kt       short-lived service while an alert is shown: estimate, countdown, calibration
+  AlertActivity.kt      the full-screen warning / countdown
+  AlertColors.kt        alert screen color schemes (red, orange, yellow, wallpaper accent)
+  AlertModes.kt         which alerts are on, and notification / full screen / both
+  AlertFeedback.kt      optional vibration and sound
+  BatteryTile.kt        Quick Settings tile to pause / resume alerts
+  MainActivity.kt       status, tests, missing permissions, diagnostics
+  SettingsActivity.kt   alerts, sound & vibration, language
+  M3.kt                 small Material 3 toolkit (colors, type, buttons, chips, cards…) without AndroidX
+  Lang.kt               per-app language (system setting on Android 13+)
+  BootReceiver.kt       resumes the checks after boot, triggers calibration
+  BatteryCheckJob.kt    periodic check every ~15 min
+  AlarmReceiver.kt      exact-alarm checks at low battery and the delayed test
 res/                    strings (6 languages), icons, locale config
 docs/                   README images
 ```
@@ -151,7 +158,7 @@ docs/                   README images
 
 Strings live in `res/values*/strings.xml`. The Armenian translation was written without a native speaker —
 corrections are welcome. To add a language, copy `res/values/strings.xml` to `res/values-<code>/`,
-translate it, and add the code to `res/xml/locales_config.xml` and `Lang.java`.
+translate it, and add the code to `res/xml/locales_config.xml` and `Lang.kt`.
 
 ## License
 
