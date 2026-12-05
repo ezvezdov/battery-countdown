@@ -312,6 +312,7 @@ class M3(val c: Context) {
         w.isNavigationBarContrastEnforced = false
         // Android 15+ is edge-to-edge by default; older versions need it requested explicitly,
         // otherwise the insets listener below never runs and the content loses its margins.
+        @Suppress("DEPRECATION")
         w.setDecorFitsSystemWindows(false)
         @Suppress("DEPRECATION")
         w.statusBarColor = Color.TRANSPARENT

@@ -44,6 +44,7 @@ class AlertActivity : Activity() {
         m = M3(this)
         c = AlertColors.current(this, m)
         window.decorView.setBackgroundColor(c.bg)
+        @Suppress("DEPRECATION") // still needed below Android 15
         window.setDecorFitsSystemWindows(false) // edge-to-edge on Android < 15 too (insets padding)
         @Suppress("DEPRECATION")
         window.navigationBarColor = Color.TRANSPARENT

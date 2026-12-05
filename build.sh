@@ -64,7 +64,7 @@ KT_SRC=$(find src -name '*.kt')
 if [ -n "$KT_SRC" ]; then
   echo "== kotlinc"
   # Java sources are passed too so Kotlin can refer to them; javac compiles them below.
-  "$KOTLIN_HOME/bin/kotlinc" -jvm-target 11 -no-reflect -no-stdlib -nowarn \
+  "$KOTLIN_HOME/bin/kotlinc" -jvm-target 11 -no-reflect -no-stdlib \
     -classpath "$ANDROID_JAR:$STDLIB" -d build/classes $KT_SRC $JAVA_SRC
 fi
 

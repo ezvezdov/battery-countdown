@@ -53,6 +53,8 @@ object AlertFeedback {
     private fun vib(c: Context, e: VibrationEffect) {
         try {
             val v = c.getSystemService(Vibrator::class.java)
+            // VibrationAttributes would need API 33; AudioAttributes still works everywhere.
+            @Suppress("DEPRECATION")
             if (v != null && v.hasVibrator()) v.vibrate(e, ALARM)
         } catch (ex: Exception) {
             Log.w(WatchService.TAG, "vibrate", ex)
