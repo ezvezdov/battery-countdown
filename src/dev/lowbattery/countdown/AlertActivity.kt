@@ -167,14 +167,7 @@ class AlertActivity : Activity() {
                 title.setText(R.string.alert_low_title)
                 big.text = "${s.level}%"
                 bar.set(s.level / 100f)
-                // An estimate of many hours (e.g. screen off, tiny current) is not useful here.
-                val useful = s.estimateSec >= 0 && s.estimateSec <= 12 * 3600
-                sub.text = if (useful) {
-                    getString(R.string.alert_charge) + "\n" +
-                        getString(R.string.alert_time_left, WatchService.humanDuration(this@AlertActivity, s.estimateSec))
-                } else {
-                    getString(R.string.alert_charge)
-                }
+                sub.setText(R.string.alert_charge) // no time estimate here: just the level
             }
             h.postDelayed(this, 250)
         }

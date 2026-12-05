@@ -6,7 +6,6 @@
     <string name="alert_now">сейчас</string>
     <string name="alert_charge">Поставь телефон на зарядку</string>
     <string name="alert_low_title">Батарея почти разряжена</string>
-    <string name="alert_time_left">≈ %s до выключения</string>
     <string name="test_title">Проверка</string>
     <string name="test_desc">Покажет экран отсчёта на %s, как задано в настройках. Для второго теста заблокируй телефон сразу после нажатия.</string>
     <string name="test_delayed_toast">Заблокируй экран — через 15 с появится отсчёт</string>

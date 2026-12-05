@@ -6,7 +6,6 @@
     <string name="alert_now">зараз</string>
     <string name="alert_charge">Постав телефон на зарядку</string>
     <string name="alert_low_title">Батарея майже розряджена</string>
-    <string name="alert_time_left">≈ %s до вимкнення</string>
     <string name="test_title">Перевірка</string>
     <string name="test_desc">Покаже екран відліку на %s, як задано в налаштуваннях. Для другого тесту заблокуй телефон одразу після натискання.</string>
     <string name="test_delayed_toast">Заблокуй екран — через 15 с з\'явиться відлік</string>
