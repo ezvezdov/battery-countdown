@@ -49,6 +49,7 @@ public class AlertActivity extends Activity {
         getWindow().getDecorView().setBackgroundColor(BG);
         getWindow().setDecorFitsSystemWindows(false); // edge-to-edge on Android < 15 too (insets padding)
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarContrastEnforced(false); // no dark band behind 3-button nav
         m = new M3(this);
 
         FrameLayout frame = new FrameLayout(this);
