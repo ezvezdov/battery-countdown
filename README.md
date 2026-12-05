@@ -48,6 +48,8 @@ delay that. What an app *can* do is see it coming:
 
 1. A small foreground service listens to battery updates (cheap — it only wakes up every second once the battery is low).
    Android requires a notification for it, so it is posted to a channel with importance *none*: it never shows up.
+   Android 12 and older don't allow hiding it, so there the service runs only while the battery is low
+   (≤ 15% and not charging); a periodic background job checks the battery every ~15 minutes and starts it.
 2. It reads the remaining charge (`BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER`, µAh) and the current
    (`BATTERY_PROPERTY_CURRENT_NOW`, µA), smooths the current, and estimates the seconds left until the shutdown point.
 3. The shutdown point is guessed from how much charge one percent took. After the phone actually dies at 1%,
