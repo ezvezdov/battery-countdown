@@ -24,14 +24,11 @@
     <string name="diag_current_discharging">Proud: %d mA (vybíjení)</string>
     <string name="diag_calib_none" formatted="false">Kalibrace: zatím ne — objeví se po prvním vypnutí na 1 %</string>
     <string name="diag_calib">Kalibrace: %1$d mAh (×%2$d)</string>
-    <string name="less_than_minute">méně než minuta</string>
     <string name="minutes_fmt">%d min</string>
-    <string name="hours_fmt">%1$d h %2$d min</string>
     <string name="state_charging">Nabíjí se</string>
     <string name="state_battery">Na baterii</string>
     <string name="state_starting">Služba se spouští…</string>
     <string name="hero_watching">Sledování běží. Upozorním při %d %%.</string>
-    <string name="hero_estimate">Do vypnutí zbývá ≈ %s</string>
     <string name="notif_low">Baterie %d %% — dej ji nabíjet</string>
     <string name="notif_plug_hint">Připoj nabíječku — oznámení samo zmizí</string>
     <string name="channel_alert">Brzy se vypne</string>

@@ -649,16 +649,6 @@ class WatchService : Service() {
             e.putInt("lastLevel", 100).putBoolean("lastPlugged", true).apply()
         }
 
-        /** "less than a minute" / "25 min" / "1 h 40 min", localized. */
-        fun humanDuration(c: Context, sec: Double): String {
-            val min = Math.round(sec / 60)
-            return when {
-                min < 1 -> c.getString(R.string.less_than_minute)
-                min < 60 -> c.getString(R.string.minutes_fmt, min)
-                else -> c.getString(R.string.hours_fmt, min / 60, min % 60)
-            }
-        }
-
         /** Countdown length for labels: "30 s", "2 min", "1 min 30 s" (localized). */
         fun countdownLabel(c: Context, sec: Int): String {
             if (sec < 60) return c.getString(R.string.seconds_fmt, sec)

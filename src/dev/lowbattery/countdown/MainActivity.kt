@@ -254,12 +254,11 @@ class MainActivity : Activity() {
             // The service runs only during an alert; otherwise read the battery directly.
             val level: Int
             val plugged: Boolean
-            val est: Double
             if (s != null && s.level >= 0) {
-                level = s.level; plugged = s.plugged; est = s.estimateSec
+                level = s.level; plugged = s.plugged
             } else {
                 val b = Monitor.read(this@MainActivity)
-                level = b.level; plugged = b.plugged; est = -1.0
+                level = b.level; plugged = b.plugged
             }
             // React at once when the battery changes while this screen is open (e.g. 3% reached):
             // the alarms would also catch it, but only within a few minutes.
@@ -283,11 +282,8 @@ class MainActivity : Activity() {
                 val active = !paused && AlertModes.anyEnabled(this@MainActivity)
                 showActive(active, paused)
                 if (paused) heroState.setText(R.string.tile_paused)
-                heroEstimate.text = when {
-                    paused -> getString(R.string.hero_paused)
-                    !plugged && est >= 0 -> getString(R.string.hero_estimate, WatchService.humanDuration(this@MainActivity, est))
-                    else -> watching
-                }
+                // No time estimate here: it can be off, and only the countdown needs one.
+                heroEstimate.text = if (paused) getString(R.string.hero_paused) else watching
             } else {
                 heroState.setText(R.string.state_starting)
             }

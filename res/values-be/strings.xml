@@ -24,14 +24,11 @@
     <string name="diag_current_discharging">Ток: %d мА (разрад)</string>
     <string name="diag_calib_none" formatted="false">Каліброўка: яшчэ няма — з\'явіцца пасля першага выключэння на 1%</string>
     <string name="diag_calib">Каліброўка: %1$d мА·г (×%2$d)</string>
-    <string name="less_than_minute">менш за хвіліну</string>
     <string name="minutes_fmt">%d хв</string>
-    <string name="hours_fmt">%1$d г %2$d хв</string>
     <string name="state_charging">Зараджаецца</string>
     <string name="state_battery">Ад батарэі</string>
     <string name="state_starting">Служба запускаецца…</string>
     <string name="hero_watching">Сачэнне працуе. Папярэджу пры %d%%.</string>
-    <string name="hero_estimate">Да выключэння ≈ %s</string>
     <string name="notif_low">Батарэя %d%% — пастаў на зарадку</string>
     <string name="notif_plug_hint">Падключы зарадку — апавяшчэнне знікне само</string>
     <string name="channel_alert">Хутка выключыцца</string>

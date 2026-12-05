@@ -24,14 +24,11 @@
     <string name="diag_current_discharging">Струм: %d мА (розряджання)</string>
     <string name="diag_calib_none" formatted="false">Калібрування: ще немає — з\'явиться після першого вимкнення на 1%</string>
     <string name="diag_calib">Калібрування: %1$d мА·год (×%2$d)</string>
-    <string name="less_than_minute">менше хвилини</string>
     <string name="minutes_fmt">%d хв</string>
-    <string name="hours_fmt">%1$d год %2$d хв</string>
     <string name="state_charging">Заряджається</string>
     <string name="state_battery">Від батареї</string>
     <string name="state_starting">Служба запускається…</string>
     <string name="hero_watching">Стеження працює. Попереджу при %d%%.</string>
-    <string name="hero_estimate">До вимкнення ≈ %s</string>
     <string name="notif_low">Батарея %d%% — постав на зарядку</string>
     <string name="notif_plug_hint">Підключи зарядку — сповіщення зникне саме</string>
     <string name="channel_alert">Скоро вимкнеться</string>

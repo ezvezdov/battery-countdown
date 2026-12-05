@@ -24,14 +24,11 @@
     <string name="diag_current_discharging">Հոսանք՝ %d մԱ (լիցքաթափում)</string>
     <string name="diag_calib_none" formatted="false">Չափաբերում՝ դեռ չկա — կհայտնվի 1%-ում առաջին անջատումից հետո</string>
     <string name="diag_calib">Չափաբերում՝ %1$d մԱ·ժ (×%2$d)</string>
-    <string name="less_than_minute">մեկ րոպեից պակաս</string>
     <string name="minutes_fmt">%d րոպե</string>
-    <string name="hours_fmt">%1$d ժ %2$d րոպե</string>
     <string name="state_charging">Լիցքավորվում է</string>
     <string name="state_battery">Մարտկոցից</string>
     <string name="state_starting">Ծառայությունը մեկնարկում է…</string>
     <string name="hero_watching">Հետևումը միացված է։ Կզգուշացնեմ %d%%-ում։</string>
-    <string name="hero_estimate">Մինչև անջատումը ≈ %s</string>
     <string name="notif_low">Մարտկոց %d%% — միացրու լիցքավորման</string>
     <string name="notif_plug_hint">Միացրու լիցքավորիչը — ծանուցումն ինքն իրեն կանհետանա</string>
     <string name="channel_alert">Շուտով կանջատվի</string>
