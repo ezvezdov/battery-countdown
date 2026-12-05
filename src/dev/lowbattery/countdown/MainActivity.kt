@@ -40,6 +40,7 @@ class MainActivity : Activity() {
     private lateinit var mainSwitch: M3.Toggle
     private var shownActive: Boolean? = null
     private var shownPaused: Boolean? = null
+    private var createdLang = ""
     private lateinit var diag: TextView
     private lateinit var testDesc: TextView
     private lateinit var permCard: View
@@ -53,6 +54,7 @@ class MainActivity : Activity() {
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         prefs = getSharedPreferences(WatchService.PREFS, MODE_PRIVATE)
         m = M3(this)
+        createdLang = Lang.current(this)
 
         val root = m.setupScreen(this)
 
@@ -232,6 +234,8 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        // Android < 13 does not recreate this screen when the language was changed in Settings.
+        if (Lang.current(this) != createdLang) return recreate()
         Monitor.check(this, true) // e.g. the user opens the app at 3%: alert right away
         h.post(refresh)
     }

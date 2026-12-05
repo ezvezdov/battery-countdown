@@ -136,7 +136,8 @@ src/dev/lowbattery/countdown/
   AlertFeedback.kt      optional vibration and sound
   BatteryTile.kt        Quick Settings tile to pause / resume alerts
   MainActivity.kt       status, tests, missing permissions, diagnostics
-  SettingsActivity.kt   alerts, sound & vibration, language
+  SettingsActivity.kt   alerts, sound & vibration, about
+  LanguageActivity.kt   app language picker
   M3.kt                 small Material 3 toolkit (colors, type, buttons, chips, cards…) without AndroidX
   Lang.kt               per-app language (system setting on Android 13+)
   BootReceiver.kt       resumes the checks after boot, triggers calibration

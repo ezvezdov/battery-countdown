@@ -2,14 +2,11 @@ package dev.lowbattery.countdown
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.app.LocaleManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
-import android.content.res.Configuration
-import android.content.res.Resources
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
@@ -19,7 +16,6 @@ import android.graphics.drawable.shapes.OvalShape
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.LocaleList
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ImageSpan
@@ -35,7 +31,6 @@ import android.widget.LinearLayout
 import dev.lowbattery.countdown.M3.Companion.MATCH
 import dev.lowbattery.countdown.M3.Companion.WRAP
 import dev.lowbattery.countdown.M3.Companion.lp
-import java.util.Locale
 
 /**
  * Settings screen, laid out like the Android 16+ Settings app: a pinned title bar with a round
@@ -56,6 +51,7 @@ class SettingsActivity : Activity() {
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         prefs = getSharedPreferences(WatchService.PREFS, MODE_PRIVATE)
         m = M3(this)
+        createdLang = Lang.current(this)
         val bar = m.topBar(this, getString(R.string.settings_title), getString(R.string.back))
         val root = m.setupScreen(this, m.surfaceContainer, bar)
 
@@ -69,8 +65,9 @@ class SettingsActivity : Activity() {
             switchItem(getString(R.string.sound_title), getString(R.string.sound_desc), AlertFeedback.PREF_SOUND),
         ))
 
-        root.addView(m.groupHeader(getString(R.string.language_title), m.dp(26)))
-        m.addGroup(root, languageItems())
+        // no header: the item itself says "Language" (with a globe icon)
+        root.addView(View(this), LinearLayout.LayoutParams(1, m.dp(24)))
+        m.addGroup(root, listOf(languageItem()))
 
         root.addView(m.groupHeader(getString(R.string.about_title), m.dp(26)))
         m.addGroup(root, aboutItems())
@@ -306,41 +303,31 @@ class SettingsActivity : Activity() {
 
     // ---------------------------------------------------------------- language
 
-    private fun languageItems(): List<View> {
-        val cur = Lang.current(this)
-        // The phone's own language (not the app's per-app override).
-        // LocaleManager.getSystemLocales() exists only since Android 13; before that the app has no
-        // per-app locale from the system, so Resources.getSystem() already reports the phone language.
-        val sys: Locale = if (Build.VERSION.SDK_INT >= 33) {
-            getSystemService(LocaleManager::class.java).systemLocales[0]
-        } else {
-            Resources.getSystem().configuration.locales[0]
+    /** One item with a globe icon; the list of languages is on its own screen. */
+    private fun languageItem(): View {
+        val item = m.listItem(getString(R.string.language_title), Lang.currentLabel(this))
+        val icon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_language)
+            imageTintList = ColorStateList.valueOf(m.onSurfaceVariant)
         }
-        return Lang.TAGS.mapIndexed { i, tag ->
-            if (i == 0) {
-                // Written in the phone's language, not the app's: it describes the system choice.
-                // (Unsupported phone languages fall back to English via values/.)
-                val sc = Configuration(resources.configuration)
-                sc.setLocales(LocaleList(sys))
-                val headline = createConfigurationContext(sc).getString(R.string.language_system)
-                val supporting = sys.getDisplayLanguage(sys).replaceFirstChar { it.uppercase(Locale.ROOT) }
-                langOption(tag, headline, supporting, cur)
-            } else {
-                langOption(tag, Lang.NATIVE_NAMES[i]!!, null, cur) // native name only
-            }
-        }
-    }
-
-    /** Radio item, like the choices on Settings pages such as "Navigation mode". */
-    private fun langOption(tag: String, headline: String, supporting: String?, cur: String): View {
-        val item = m.listItem(headline, supporting)
-        val radio = M3.Radio(this, m.primary, m.onSurfaceVariant, tag == cur)
-        item.row.addView(radio, 0, LinearLayout.LayoutParams(m.dp(20), m.dp(20)).apply { leftMargin = m.dp(20) })
+        item.row.addView(icon, 0, LinearLayout.LayoutParams(m.dp(24), m.dp(24)).apply { leftMargin = m.dp(20) })
         item.text.setPadding(m.dp(20), m.dp(16), m.dp(16), m.dp(16))
         item.row.foreground = m.pressRipple()
-        item.row.setOnClickListener { if (tag != Lang.current(this)) Lang.set(this, tag) }
+        item.row.setOnClickListener { startActivity(Intent(this, LanguageActivity::class.java)) }
+        languageSummary = item.summary
         return item.row
     }
+
+    private var languageSummary: android.widget.TextView? = null
+
+    override fun onResume() {
+        super.onResume()
+        // Android < 13 does not recreate this screen when the language screen changes the language.
+        if (Lang.current(this) != createdLang) return recreate()
+        languageSummary?.text = Lang.currentLabel(this) // after coming back from the language screen
+    }
+
+    private var createdLang = ""
 
     // ---------------------------------------------------------------- about
 
