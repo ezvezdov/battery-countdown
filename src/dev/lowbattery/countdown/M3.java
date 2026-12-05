@@ -265,6 +265,11 @@ final class M3 {
         android.view.Window w = a.getWindow();
         w.getDecorView().setBackgroundColor(surface);
         w.setNavigationBarContrastEnforced(false);
+        // Android 15+ is edge-to-edge by default; older versions need it requested explicitly,
+        // otherwise the insets listener below never runs and the content loses its margins.
+        w.setDecorFitsSystemWindows(false);
+        w.setStatusBarColor(Color.TRANSPARENT);
+        w.setNavigationBarColor(Color.TRANSPARENT);
         int light = dark ? 0 : android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                 | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
         w.getInsetsController().setSystemBarsAppearance(light,

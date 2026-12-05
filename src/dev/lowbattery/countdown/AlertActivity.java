@@ -47,6 +47,8 @@ public class AlertActivity extends Activity {
         setTurnScreenOn(true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().getDecorView().setBackgroundColor(BG);
+        getWindow().setDecorFitsSystemWindows(false); // edge-to-edge on Android < 15 too (insets padding)
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         m = new M3(this);
 
         FrameLayout frame = new FrameLayout(this);
