@@ -61,6 +61,7 @@ final class Monitor {
      */
     static void check(Context ctx, boolean mayStartService) {
         BatteryCheckJob.schedule(ctx);
+        if (BatteryTile.paused(ctx)) { cancelCheck(ctx); return; } // paused from the Quick Settings tile
         Battery b = read(ctx);
         if (b.plugged || b.level < 0 || b.level > activeLevel(ctx)) {
             cancelCheck(ctx);

@@ -125,7 +125,7 @@ public class WatchService extends Service {
             startTest();
         } else if (ACTION_HIDE.equals(a)) {
             hide();
-        } else if (mode == MODE_NONE && !testMode) {
+        } else if (mode == MODE_NONE && !testMode && !BatteryTile.paused(this)) {
             // real alert: only if it is still due (the battery may have changed meanwhile)
             if (!plugged && level >= 0 && level <= warnLevel()) {
                 warnedLevel = level;
@@ -423,6 +423,13 @@ public class WatchService extends Service {
         releaseWakeLock();
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();
+    }
+
+    /** Alerts paused from the Quick Settings tile: end a real alert (a running test continues). */
+    void stopForPause() {
+        if (testMode) return;
+        clearAlert();
+        stopNow();
     }
 
     void hide() {

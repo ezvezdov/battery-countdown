@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/quick-settings-tile -->
+<resources>
+    <string name="tile_label">Upozornění na baterii</string>
+    <string name="tile_on">Zapnuto</string>
+    <string name="tile_paused">Pozastaveno</string>
+    <string name="hero_paused">Upozornění jsou pozastavena (dlaždice v rychlém nastavení).</string>
+    <string name="resume_alerts">Obnovit upozornění</string>
+</resources>
