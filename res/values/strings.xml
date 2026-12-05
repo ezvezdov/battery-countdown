@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Battery Countdown</string>
-    <string name="alert_test">Test</string>
     <string name="alert_close">Close</string>
     <string name="alert_countdown_title">Phone will turn off in</string>
     <string name="alert_now">now</string>

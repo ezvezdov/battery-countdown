@@ -3,7 +3,6 @@ package dev.lowbattery.countdown
 import android.app.Activity
 import android.content.Context
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -28,7 +27,6 @@ class AlertActivity : Activity() {
     private val h = Handler(Looper.getMainLooper())
     private lateinit var m: M3
     private lateinit var c: AlertColors
-    private lateinit var chip: TextView
     private lateinit var title: TextView
     private lateinit var big: TextView
     private lateinit var sub: TextView
@@ -73,18 +71,11 @@ class AlertActivity : Activity() {
         // icon inside a tonal circle
         val iconBox = FrameLayout(this)
         iconBox.background = m.shape(c.subtle, 100f)
-        icon = M3.BatteryIcon(this, c.onBg)
+        // The same almost empty battery on the warning and the countdown (and in the test, even
+        // when the phone is actually full): both alerts look alike.
+        icon = M3.BatteryIcon(this, c.onBg).apply { setLevel(0f) }
         iconBox.addView(icon, FrameLayout.LayoutParams(m.dp(56), m.dp(56), Gravity.CENTER))
         col.addView(iconBox, LinearLayout.LayoutParams(m.dp(96), m.dp(96)))
-
-        chip = m.labelLarge(getString(R.string.alert_test), c.onBg).apply {
-            background = GradientDrawable().apply {
-                cornerRadius = m.dp(8).toFloat()
-                setStroke(m.dp(1), c.outline)
-            }
-            setPadding(m.dp(16), m.dp(8), m.dp(16), m.dp(8))
-        }
-        col.addView(chip, lp(WRAP, WRAP, m.dp(20)))
 
         title = m.text("", 28f, "google-sans", 400, c.onBg).apply {
             M3.center(this)
@@ -156,8 +147,6 @@ class AlertActivity : Activity() {
                 finish()
                 return
             }
-            chip.visibility = if (s.testMode) View.VISIBLE else View.GONE
-            icon.setLevel(if (s.level >= 0) s.level / 100f else 0.05f)
             if (s.mode == WatchService.MODE_COUNTDOWN) {
                 title.setText(R.string.alert_countdown_title)
                 big.text = if (s.displaySec <= 0) getString(R.string.alert_now) else WatchService.fmt(s.displaySec)
