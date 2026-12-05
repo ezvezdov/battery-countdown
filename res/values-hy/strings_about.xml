@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">Հավելվածի մասին</string>
+    <string name="about_version">Տարբերակ</string>
+    <string name="about_author">Հեղինակ</string>
+    <string name="about_source">Ելակետային կոդ</string>
+    <string name="about_license">Լիցենզիա</string>
+    <string name="about_license_name">GNU GPL v3.0 կամ ավելի նոր</string>
+    <string name="about_open_link">Կբացվի դիտարկիչում</string>
+</resources>

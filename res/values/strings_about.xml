@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">About</string>
+    <string name="about_version">Version</string>
+    <string name="about_author">Author</string>
+    <string name="about_source">Source code</string>
+    <string name="about_license">License</string>
+    <string name="about_license_name">GNU GPL v3.0 or later</string>
+    <string name="about_open_link">Opens in the browser</string>
+    <!-- not translated -->
+    <string name="author_name" translatable="false">Yauheni Zviazdou</string>
+    <string name="author_url" translatable="false">https://github.com/ezvezdov</string>
+    <string name="source_url" translatable="false">https://github.com/ezvezdov/battery-countdown</string>
+    <string name="source_url_short" translatable="false">github.com/ezvezdov/battery-countdown</string>
+    <string name="license_url" translatable="false">https://github.com/ezvezdov/battery-countdown/blob/main/LICENSE</string>
+</resources>

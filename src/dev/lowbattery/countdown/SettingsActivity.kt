@@ -3,7 +3,9 @@ package dev.lowbattery.countdown
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.LocaleManager
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -14,6 +16,7 @@ import android.graphics.Path
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.OvalShape
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.LocaleList
@@ -27,6 +30,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.widget.ImageView
 import android.widget.LinearLayout
 import dev.lowbattery.countdown.M3.Companion.MATCH
 import dev.lowbattery.countdown.M3.Companion.WRAP
@@ -67,6 +71,9 @@ class SettingsActivity : Activity() {
 
         root.addView(m.groupHeader(getString(R.string.language_title), m.dp(26)))
         m.addGroup(root, languageItems())
+
+        root.addView(m.groupHeader(getString(R.string.about_title), m.dp(26)))
+        m.addGroup(root, aboutItems())
     }
 
     private val dialogTheme
@@ -332,6 +339,38 @@ class SettingsActivity : Activity() {
         item.text.setPadding(m.dp(20), m.dp(16), m.dp(16), m.dp(16))
         item.row.foreground = m.pressRipple()
         item.row.setOnClickListener { if (tag != Lang.current(this)) Lang.set(this, tag) }
+        return item.row
+    }
+
+    // ---------------------------------------------------------------- about
+
+    private fun aboutItems(): List<View> {
+        val version = packageManager.getPackageInfo(packageName, 0).versionName ?: "?"
+        return listOf(
+            m.listItem(getString(R.string.about_version), version).row,
+            linkItem(getString(R.string.about_author), getString(R.string.author_name), R.string.author_url),
+            linkItem(getString(R.string.about_source), getString(R.string.source_url_short), R.string.source_url),
+            linkItem(getString(R.string.about_license), getString(R.string.about_license_name), R.string.license_url),
+        )
+    }
+
+    /** Item that opens a web page, marked with an "open in new" icon like external links in Settings. */
+    private fun linkItem(title: String, summary: String, url: Int): View {
+        val item = m.listItem(title, summary)
+        val icon = ImageView(this).apply {
+            setImageResource(R.drawable.ic_open_in_new)
+            imageTintList = ColorStateList.valueOf(m.onSurfaceVariant)
+            contentDescription = getString(R.string.about_open_link)
+        }
+        item.row.addView(icon, LinearLayout.LayoutParams(m.dp(24), m.dp(24)).apply { rightMargin = m.dp(20) })
+        item.row.foreground = m.pressRipple()
+        item.row.setOnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(url))))
+            } catch (_: ActivityNotFoundException) {
+                // no browser installed: nothing to open the page with
+            }
+        }
         return item.row
     }
 

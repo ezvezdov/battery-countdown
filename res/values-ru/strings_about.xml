@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">О приложении</string>
+    <string name="about_version">Версия</string>
+    <string name="about_author">Автор</string>
+    <string name="about_source">Исходный код</string>
+    <string name="about_license">Лицензия</string>
+    <string name="about_license_name">GNU GPL v3.0 или более поздняя</string>
+    <string name="about_open_link">Откроется в браузере</string>
+</resources>

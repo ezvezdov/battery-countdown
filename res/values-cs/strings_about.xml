@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_title">O aplikaci</string>
+    <string name="about_version">Verze</string>
+    <string name="about_author">Autor</string>
+    <string name="about_source">Zdrojový kód</string>
+    <string name="about_license">Licence</string>
+    <string name="about_license_name">GNU GPL v3.0 nebo novější</string>
+    <string name="about_open_link">Otevře se v prohlížeči</string>
+</resources>
