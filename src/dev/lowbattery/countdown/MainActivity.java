@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
         diagCard = diagCard();
         root.addView(diagCard, lp(MATCH, WRAP, m.dp(12)));
 
-        WatchService.start(this);
+        WatchService.ensure(this);
     }
 
     // ---------------------------------------------------------------- sections
@@ -191,13 +191,26 @@ public class MainActivity extends Activity {
         @Override
         public void run() {
             WatchService s = WatchService.instance;
+            // On Android <= 12 the service runs only at low battery, so read the level directly.
+            int level = -1; boolean plugged = false; double est = -1;
             if (s != null && s.level >= 0) {
-                heroLevel.setText(s.level + "%");
-                heroBar.set(s.level / 100f);
-                heroState.setText(s.plugged ? R.string.state_charging : R.string.state_battery);
+                level = s.level; plugged = s.plugged; est = s.estimateSec;
+            } else {
+                android.content.Intent b = registerReceiver(null,
+                        new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+                if (b != null) {
+                    int l = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), sc = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+                    level = l >= 0 && sc > 0 ? Math.round(l * 100f / sc) : -1;
+                    plugged = b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+                }
+            }
+            if (level >= 0) {
+                heroLevel.setText(level + "%");
+                heroBar.set(level / 100f);
+                heroState.setText(plugged ? R.string.state_charging : R.string.state_battery);
                 String watching = getString(R.string.hero_watching, prefs.getInt("warnLevel", 3));
-                heroEstimate.setText(!s.plugged && s.estimateSec >= 0
-                        ? getString(R.string.hero_estimate, minutes(s.estimateSec))
+                heroEstimate.setText(!plugged && est >= 0
+                        ? getString(R.string.hero_estimate, minutes(est))
                         : watching);
             } else {
                 heroState.setText(R.string.state_starting);
