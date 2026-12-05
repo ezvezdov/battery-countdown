@@ -183,7 +183,11 @@ public class SettingsActivity extends Activity {
         c.setPadding(m.dp(20), m.dp(8), m.dp(20), m.dp(8));
         String cur = Lang.current(this);
         // The phone's own language (not the app's per-app override).
-        java.util.Locale sys = getSystemService(android.app.LocaleManager.class).getSystemLocales().get(0);
+        // LocaleManager.getSystemLocales() exists only since Android 13; before that the app has no
+        // per-app locale from the system, so Resources.getSystem() already reports the phone language.
+        java.util.Locale sys = android.os.Build.VERSION.SDK_INT >= 33
+                ? getSystemService(android.app.LocaleManager.class).getSystemLocales().get(0)
+                : android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0);
         for (int i = 0; i < Lang.TAGS.length; i++) {
             String tag = Lang.TAGS[i];
             String headline, supporting;
