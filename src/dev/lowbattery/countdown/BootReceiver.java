@@ -13,6 +13,6 @@ public class BootReceiver extends BroadcastReceiver {
             ctx.getSharedPreferences(WatchService.PREFS, Context.MODE_PRIVATE)
                     .edit().putBoolean("justBooted", true).apply();
         }
-        WatchService.start(ctx);
+        WatchService.ensure(ctx);
     }
 }

@@ -76,10 +76,42 @@ public class WatchService extends Service {
     private int warnedLevel = 999;
     private int tick = 0;
     private boolean ticking = false;
+    private boolean delayedTestPending = false;
+
+    /**
+     * Android 12 and older can't hide a foreground service's notification, so there the service
+     * runs only while the battery is low ("on demand"); a periodic job starts it when needed.
+     */
+    static boolean onDemand() { return Build.VERSION.SDK_INT < 33; }
+
+    /** Battery level at or below which the service runs on Android <= 12 (with margin to react). */
+    static int activeLevel(Context ctx) {
+        int warn = ctx.getSharedPreferences(PREFS, MODE_PRIVATE).getInt("warnLevel", 3);
+        return Math.max(15, warn + 10);
+    }
+
+    /** Starts the service if it should run now: always on Android 13+, only at low battery before. */
+    static void ensure(Context ctx) {
+        BatteryCheckJob.schedule(ctx);
+        if (onDemand()) {
+            Intent b = ctx.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (b == null) return;
+            int lvl = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+            if (lvl >= 0 && scale > 0) lvl = Math.round(lvl * 100f / scale);
+            boolean plugged = b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+            if (plugged || lvl < 0 || lvl > activeLevel(ctx)) return; // not needed: no service, no notification
+        }
+        start(ctx);
+    }
 
     static void start(Context ctx) {
-        Intent i = new Intent(ctx, WatchService.class);
-        ctx.startForegroundService(i);
+        try {
+            ctx.startForegroundService(new Intent(ctx, WatchService.class));
+        } catch (RuntimeException e) {
+            // e.g. ForegroundServiceStartNotAllowedException without the overlay permission
+            Log.w(TAG, "could not start service", e);
+        }
     }
 
     static void send(Context ctx, String action) {
@@ -113,6 +145,7 @@ public class WatchService extends Service {
         if (ACTION_TEST.equals(a)) startTest();
         else if (ACTION_TEST_DELAYED.equals(a)) {
             acquireWakeLock(); // keep the CPU awake while the screen is locked
+            delayedTestPending = true;
             h.postDelayed(this::startTest, 15_000);
         }
         else if (ACTION_HIDE.equals(a)) hide();
@@ -173,6 +206,16 @@ public class WatchService extends Service {
         }
         lastLevel = lvl;
         updateTicking();
+        maybeStop();
+    }
+
+    /** Android <= 12: stop (and drop the notification) once nothing needs the service. */
+    private void maybeStop() {
+        if (!onDemand() || testMode || delayedTestPending || mode != MODE_NONE) return;
+        boolean armed = !plugged && level >= 0 && level <= activeLevel(this);
+        if (armed) return;
+        stopForeground(true);
+        stopSelf();
     }
 
     private void onPluggedIn() {
@@ -315,6 +358,7 @@ public class WatchService extends Service {
     // ------------------------------------------------------------------ test
 
     private void startTest() {
+        delayedTestPending = false;
         testMode = true;
         mode = MODE_COUNTDOWN;
         // Same length as the real countdown, so the test shows what you will actually see.
@@ -330,6 +374,7 @@ public class WatchService extends Service {
             testMode = false;
             clearAlert();
             updateTicking();
+            maybeStop();
             return;
         }
         displaySec -= 1;
