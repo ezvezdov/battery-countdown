@@ -42,7 +42,7 @@ turning the display on by itself.
 - **Time-to-shutdown estimate** from the real charge and discharge current, which **learns your phone's actual shutdown point** after the first time it dies at 1%.
 - **Material 3 / Material You** UI with dynamic colors from your wallpaper, dark and light theme, themed (monochrome) icon, predictive back gesture.
 - **6 languages**: Čeština, English, Беларуская, Русский, Українська, Հայերեն — follows the phone language or can be picked in Settings (unsupported languages fall back to English).
-- **Settings** with presets (2/3/5/10%, 30 s – 5 min) or any value entered by hand.
+- **Settings** in the style of the Android 16+ Settings app: one-tap presets (2/3/5%, 30 s / 1 min / 2 min) or any value entered by hand.
 - **Test buttons** to see the countdown right away, including a delayed test for checking it on the lock screen.
 
 ## How it works
