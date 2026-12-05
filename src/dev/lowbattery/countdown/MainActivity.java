@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
     private M3 m;
 
     private TextView heroLevel, heroState, heroEstimate, diag;
+    private Button resumeBtn;
     private M3.Progress heroBar;
     private final TextView[] permIcon = new TextView[4];
     private Button permBtn;
@@ -89,6 +90,12 @@ public class MainActivity extends Activity {
         c.addView(heroBar, lp(MATCH, WRAP, m.dp(14)));
         heroEstimate = m.bodyMedium("", m.onPrimaryContainer);
         c.addView(heroEstimate, lp(MATCH, WRAP, m.dp(10)));
+        // shown only while alerts are paused from the Quick Settings tile
+        resumeBtn = m.filledButton(getString(R.string.resume_alerts));
+        resumeBtn.setOnClickListener(v -> BatteryTile.setPaused(this, false));
+        resumeBtn.setVisibility(View.GONE);
+        LinearLayout.LayoutParams rp = lp(WRAP, WRAP, m.dp(12));
+        c.addView(resumeBtn, rp);
         return c;
     }
 
@@ -225,9 +232,11 @@ public class MainActivity extends Activity {
                         ? getString(R.string.hero_countdown_only, WatchService.countdownLabel(
                                 MainActivity.this, prefs.getInt("countdownStart", 120)))
                         : getString(R.string.hero_all_off);
-                heroEstimate.setText(!plugged && est >= 0
-                        ? getString(R.string.hero_estimate, minutes(est))
+                boolean paused = BatteryTile.paused(MainActivity.this);
+                heroEstimate.setText(paused ? getString(R.string.hero_paused)
+                        : !plugged && est >= 0 ? getString(R.string.hero_estimate, minutes(est))
                         : watching);
+                resumeBtn.setVisibility(paused ? View.VISIBLE : View.GONE);
             } else {
                 heroState.setText(R.string.state_starting);
             }

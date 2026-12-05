@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/quick-settings-tile -->
+<resources>
+    <string name="tile_label">Լիցքի զգուշացումներ</string>
+    <string name="tile_on">Միացված է</string>
+    <string name="tile_paused">Դադարեցված է</string>
+    <string name="hero_paused">Զգուշացումները դադարեցված են (արագ կարգավորումների սալիկ)։</string>
+    <string name="resume_alerts">Վերսկսել</string>
+</resources>

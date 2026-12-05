@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/quick-settings-tile -->
+<resources>
+    <string name="tile_label">Попередження про заряд</string>
+    <string name="tile_on">Увімкнено</string>
+    <string name="tile_paused">На паузі</string>
+    <string name="hero_paused">Попередження на паузі (плитка у швидких налаштуваннях).</string>
+    <string name="resume_alerts">Відновити</string>
+</resources>

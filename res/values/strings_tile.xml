@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/quick-settings-tile -->
+<resources>
+    <string name="tile_label">Low-battery alerts</string>
+    <string name="tile_on">On</string>
+    <string name="tile_paused">Paused</string>
+    <string name="hero_paused">Alerts are paused (Quick Settings tile).</string>
+    <string name="resume_alerts">Resume alerts</string>
+</resources>
