@@ -4,6 +4,5 @@
     <string name="tile_label">Լիցքի զգուշացումներ</string>
     <string name="tile_on">Միացված է</string>
     <string name="tile_paused">Դադարեցված է</string>
-    <string name="hero_paused">Զգուշացումները դադարեցված են (արագ կարգավորումների սալիկ)։</string>
-    <string name="resume_alerts">Վերսկսել</string>
+    <string name="hero_paused">Զգուշացումները դադարեցված են։ Հեռախոսը կանջատվի առանց զգուշացման։</string>
 </resources>

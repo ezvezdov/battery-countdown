@@ -4,6 +4,5 @@
     <string name="tile_label">Папярэджанні пра зарад</string>
     <string name="tile_on">Уключаны</string>
     <string name="tile_paused">На паўзе</string>
-    <string name="hero_paused">Папярэджанні на паўзе (плітка ў хуткіх наладах).</string>
-    <string name="resume_alerts">Аднавіць</string>
+    <string name="hero_paused">Папярэджанні на паўзе. Тэлефон выключыцца без папярэджання.</string>
 </resources>

@@ -37,7 +37,7 @@ turning the display on by itself.
 - **Alert color of your choice**: red, orange, yellow or your wallpaper's accent color.
 - **Choose what and how** — turn the low-battery warning and the countdown on or off separately, and pick a notification, the full-screen alert, or both.
 - **Silent by default** — optional vibration and sound (a cue when an alert starts, a tick every second in the last 10 seconds) can be turned on in Settings.
-- **Quick Settings tile** — pause or resume the alerts with one tap (long press opens the settings).
+- **Pause anytime** — a main switch in the app and a Quick Settings tile turn the alerts off and on (long press on the tile opens the settings); while paused, the app turns gray so it is obvious nothing will warn you.
 - **No permanent notification** — nothing runs in the background until an alert is due, so there is no "watching the battery" notification; the only notification is the alert itself.
 - **Time-to-shutdown estimate** from the real charge and discharge current, which **learns your phone's actual shutdown point** after the first time it dies at 1%.
 - **Material 3 / Material You** UI with dynamic colors from your wallpaper, dark and light theme, themed (monochrome) icon, predictive back gesture.

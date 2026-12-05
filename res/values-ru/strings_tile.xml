@@ -4,6 +4,5 @@
     <string name="tile_label">Предупреждения о заряде</string>
     <string name="tile_on">Включены</string>
     <string name="tile_paused">На паузе</string>
-    <string name="hero_paused">Предупреждения на паузе (плитка в быстрых настройках).</string>
-    <string name="resume_alerts">Возобновить</string>
+    <string name="hero_paused">Предупреждения на паузе. Телефон выключится без предупреждения.</string>
 </resources>

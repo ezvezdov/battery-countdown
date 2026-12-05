@@ -18,7 +18,6 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.Window
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -35,7 +34,12 @@ class MainActivity : Activity() {
     private lateinit var heroState: TextView
     private lateinit var heroEstimate: TextView
     private lateinit var heroBar: M3.Progress
-    private lateinit var resumeBtn: Button
+    private lateinit var heroCard: LinearLayout
+    private lateinit var mainBar: LinearLayout
+    private lateinit var mainLabel: TextView
+    private lateinit var mainSwitch: M3.Toggle
+    private var shownActive: Boolean? = null
+    private var shownPaused: Boolean? = null
     private lateinit var diag: TextView
     private lateinit var testDesc: TextView
     private lateinit var permCard: View
@@ -67,7 +71,8 @@ class MainActivity : Activity() {
             bottomMargin = m.dp(8)
         })
 
-        root.addView(hero(), lp(MATCH, WRAP, 0))
+        root.addView(mainSwitchBar(), lp(MATCH, WRAP, 0))
+        root.addView(hero(), lp(MATCH, WRAP, m.dp(12)))
         testCard = testCard()
         root.addView(testCard, lp(MATCH, WRAP, m.dp(12)))
         permCard = permCard()
@@ -80,8 +85,34 @@ class MainActivity : Activity() {
 
     // ---------------------------------------------------------------- sections
 
+    /**
+     * "Low-battery alerts" on/off, like the main switch at the top of a Settings page ("Use Wi-Fi").
+     * Same as the Quick Settings tile: pausing ends an alert that is showing.
+     */
+    private fun mainSwitchBar(): View {
+        mainBar = LinearLayout(this)
+        mainBar.gravity = Gravity.CENTER_VERTICAL
+        mainBar.minimumHeight = m.dp(72)
+        mainBar.setPadding(m.dp(24), 0, m.dp(8), 0)
+        mainLabel = m.text(getString(R.string.tile_label), 20f, "google-sans", 400, m.onSurface)
+        mainBar.addView(mainLabel, LinearLayout.LayoutParams(0, WRAP, 1f))
+        mainSwitch = M3.Toggle(this, m)
+        mainSwitch.contentDescription = getString(R.string.tile_label)
+        mainSwitch.isChecked = !BatteryTile.paused(this)
+        mainBar.addView(mainSwitch)
+        mainBar.foreground = m.pressRipple()
+        mainBar.clipToOutline = true
+        mainBar.setOnClickListener { mainSwitch.toggle() }
+        mainSwitch.setOnCheckedChangeListener { _, on ->
+            if (on == BatteryTile.paused(this)) BatteryTile.setPaused(this, !on)
+            h.post(refresh)
+        }
+        return mainBar
+    }
+
     private fun hero(): View {
         val c = m.card(m.primaryContainer)
+        heroCard = c
         c.setPadding(m.dp(20), m.dp(20), m.dp(20), m.dp(20))
         heroState = m.labelLarge("", m.onPrimaryContainer)
         c.addView(heroState)
@@ -94,12 +125,31 @@ class MainActivity : Activity() {
         c.addView(heroBar, lp(MATCH, WRAP, m.dp(14)))
         heroEstimate = m.bodyMedium("", m.onPrimaryContainer)
         c.addView(heroEstimate, lp(MATCH, WRAP, m.dp(10)))
-        // shown only while alerts are paused from the Quick Settings tile
-        resumeBtn = m.filledButton(getString(R.string.resume_alerts))
-        resumeBtn.setOnClickListener { BatteryTile.setPaused(this, false) }
-        resumeBtn.visibility = View.GONE
-        c.addView(resumeBtn, lp(WRAP, WRAP, m.dp(12)))
         return c
+    }
+
+    /**
+     * Active: the colored (primary) look. Inactive (paused, or every alert switched off in
+     * Settings): neutral gray, so it is obvious at a glance that nothing will warn you.
+     */
+    private fun showActive(active: Boolean, paused: Boolean) {
+        if (shownPaused != paused) { // only on change: this runs every second
+            shownPaused = paused
+            mainSwitch.isChecked = !paused
+            mainBar.background = m.shape(if (!paused) m.primaryContainer else m.surfaceContainerHighest, 28f)
+            mainLabel.setTextColor(if (!paused) m.onPrimaryContainer else m.onSurface)
+        }
+        if (shownActive == active) return
+        shownActive = active
+        val bg = if (active) m.primaryContainer else m.surfaceContainerHigh
+        val fg = if (active) m.onPrimaryContainer else m.onSurfaceVariant
+        heroCard.background = m.shape(bg, 24f)
+        heroState.setTextColor(fg)
+        heroLevel.setTextColor(fg)
+        heroEstimate.setTextColor(if (active) fg else m.onSurface)
+        heroBar.active = if (active) fg else m.outline
+        heroBar.track = (fg and 0x00FFFFFF) or 0x33000000
+        heroBar.invalidate()
     }
 
     private fun testCard(): View {
@@ -226,12 +276,14 @@ class MainActivity : Activity() {
                     else -> getString(R.string.hero_all_off)
                 }
                 val paused = BatteryTile.paused(this@MainActivity)
+                val active = !paused && AlertModes.anyEnabled(this@MainActivity)
+                showActive(active, paused)
+                if (paused) heroState.setText(R.string.tile_paused)
                 heroEstimate.text = when {
                     paused -> getString(R.string.hero_paused)
                     !plugged && est >= 0 -> getString(R.string.hero_estimate, WatchService.humanDuration(this@MainActivity, est))
                     else -> watching
                 }
-                resumeBtn.visibility = if (paused) View.VISIBLE else View.GONE
             } else {
                 heroState.setText(R.string.state_starting)
             }
