@@ -53,4 +53,9 @@
     <string name="custom_range">Ад %1$d да %2$d</string>
     <string name="unit_percent" formatted="false">%</string>
     <string name="unit_seconds">секунд</string>
+    <string name="alert_color_title">Колер экрана папярэджання</string>
+    <string name="color_red">Чырвоны</string>
+    <string name="color_orange">Аранжавы</string>
+    <string name="color_yellow">Жоўты</string>
+    <string name="color_accent">Акцэнтны (са шпалер)</string>
 </resources>

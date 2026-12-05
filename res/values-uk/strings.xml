@@ -53,4 +53,9 @@
     <string name="custom_range">Від %1$d до %2$d</string>
     <string name="unit_percent" formatted="false">%</string>
     <string name="unit_seconds">секунд</string>
+    <string name="alert_color_title">Колір екрана попередження</string>
+    <string name="color_red">Червоний</string>
+    <string name="color_orange">Помаранчевий</string>
+    <string name="color_yellow">Жовтий</string>
+    <string name="color_accent">Акцентний (зі шпалер)</string>
 </resources>

@@ -53,4 +53,9 @@
     <string name="custom_range">Od %1$d do %2$d</string>
     <string name="unit_percent" formatted="false">%</string>
     <string name="unit_seconds">sekund</string>
+    <string name="alert_color_title">Barva výstražné obrazovky</string>
+    <string name="color_red">Červená</string>
+    <string name="color_orange">Oranžová</string>
+    <string name="color_yellow">Žlutá</string>
+    <string name="color_accent">Akcentní (z tapety)</string>
 </resources>
