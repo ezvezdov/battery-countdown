@@ -548,7 +548,11 @@ class WatchService : Service() {
         if (countdown) {
             // A countdown the system ticks by itself, to the fixed deadline (Chronometer and
             // MetricStyle count against elapsedRealtime: the same deadline on that clock).
-            val zero = SystemClock.elapsedRealtime() + (deadlineWall - System.currentTimeMillis())
+            // System timers show whole seconds rounded down, the alert screen rounds up (it reads
+            // 0:01 until the very end). Shifting the system's zero by just under a second makes
+            // both show the same number at every moment, and both reach 0:00 at the deadline.
+            val shownDeadline = deadlineWall + ROUND_UP_MS
+            val zero = SystemClock.elapsedRealtime() + (shownDeadline - System.currentTimeMillis())
             val hint = getString(R.string.notif_plug_hint)
             if (Build.VERSION.SDK_INT >= 37) {
                 // Android 17+: a big timer in the notification, like the Clock app's stopwatch,
@@ -567,7 +571,7 @@ class WatchService : Service() {
                 b.setUsesChronometer(true)
                     .setChronometerCountDown(true)
                     .setShowWhen(true)
-                    .setWhen(deadlineWall)
+                    .setWhen(shownDeadline)
                     .setContentText(hint)
                 if (Build.VERSION.SDK_INT < 36) {
                     // No status bar chip before Android 16, so nothing is lost with own layouts:
@@ -641,6 +645,8 @@ class WatchService : Service() {
         /** Channels of the old always-on service; deleted so they vanish from the app's settings. */
         private val OLD_CHANNELS = arrayOf("status", "service_hidden", "charge_limit")
         const val NOTIF_ALERT = 2
+        /** See buildAlertNotification: aligns the system's rounded-down timers with the screen. */
+        private const val ROUND_UP_MS = 999L
         const val ACTION_ALERT = "dev.lowbattery.countdown.ALERT"
         const val ACTION_TEST = "dev.lowbattery.countdown.TEST"
         const val ACTION_HIDE = "dev.lowbattery.countdown.HIDE"

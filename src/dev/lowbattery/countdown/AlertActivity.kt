@@ -169,8 +169,20 @@ class AlertActivity : Activity() {
                 bar.set(s.level / 100f)
                 sub.setText(R.string.alert_charge) // no time estimate here: just the level
             }
-            h.postDelayed(this, 250)
+            h.postDelayed(this, nextRefreshMs(s))
         }
+    }
+
+    /**
+     * The countdown changes its number exactly when a second passes, in step with the system's
+     * timers in the notification and the status bar chip (a fixed 250 ms poll could lag them).
+     */
+    private fun nextRefreshMs(s: WatchService): Long {
+        if (s.mode != WatchService.MODE_COUNTDOWN) return 250
+        val ms = (s.displaySec * 1000).toLong()
+        if (ms <= 0) return 250
+        val untilChange = ms % 1000
+        return (if (untilChange == 0L) 1000 else untilChange) + 5
     }
 
     companion object {
