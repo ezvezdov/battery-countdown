@@ -41,7 +41,9 @@ final class M3 {
         density = c.getResources().getDisplayMetrics().density;
         dark = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        if (Build.VERSION.SDK_INT >= 34) loadDynamic(); else loadBaseline();
+        if (Build.VERSION.SDK_INT >= 34) loadDynamic();
+        else if (Build.VERSION.SDK_INT >= 31) loadTonal();
+        else loadBaseline();
     }
 
     private int col(int id) { return c.getColor(id); }
@@ -84,7 +86,49 @@ final class M3 {
         }
     }
 
-    /** M3 baseline (purple) scheme for Android < 14. */
+    /**
+     * Android 12-13: Material You exists, but only as raw tonal palettes (system_accent1_*, ...),
+     * not as M3 color roles. Map the palettes to roles using the M3 tone table.
+     */
+    private void loadTonal() {
+        if (dark) {
+            primary = col(android.R.color.system_accent1_200);            // tone 80
+            onPrimary = col(android.R.color.system_accent1_800);          // tone 20
+            primaryContainer = col(android.R.color.system_accent1_700);   // tone 30
+            onPrimaryContainer = col(android.R.color.system_accent1_100); // tone 90
+            secondaryContainer = col(android.R.color.system_accent2_700);
+            onSecondaryContainer = col(android.R.color.system_accent2_100);
+            surface = col(android.R.color.system_neutral1_900);
+            surfaceContainerLow = col(android.R.color.system_neutral1_900);
+            surfaceContainer = col(android.R.color.system_neutral1_800);
+            surfaceContainerHigh = col(android.R.color.system_neutral1_800);
+            surfaceContainerHighest = col(android.R.color.system_neutral1_700);
+            onSurface = col(android.R.color.system_neutral1_100);
+            onSurfaceVariant = col(android.R.color.system_neutral2_200);
+            outline = col(android.R.color.system_neutral2_400);
+            outlineVariant = col(android.R.color.system_neutral2_700);
+            error = 0xFFF2B8B5;
+        } else {
+            primary = col(android.R.color.system_accent1_600);            // tone 40
+            onPrimary = col(android.R.color.system_accent1_0);            // tone 100
+            primaryContainer = col(android.R.color.system_accent1_100);   // tone 90
+            onPrimaryContainer = col(android.R.color.system_accent1_900); // tone 10
+            secondaryContainer = col(android.R.color.system_accent2_100);
+            onSecondaryContainer = col(android.R.color.system_accent2_900);
+            surface = col(android.R.color.system_neutral1_10);
+            surfaceContainerLow = col(android.R.color.system_neutral1_50);
+            surfaceContainer = col(android.R.color.system_neutral1_50);
+            surfaceContainerHigh = col(android.R.color.system_neutral1_100);
+            surfaceContainerHighest = col(android.R.color.system_neutral1_100);
+            onSurface = col(android.R.color.system_neutral1_900);
+            onSurfaceVariant = col(android.R.color.system_neutral2_700);
+            outline = col(android.R.color.system_neutral2_500);
+            outlineVariant = col(android.R.color.system_neutral2_200);
+            error = 0xFFB3261E;
+        }
+    }
+
+    /** M3 baseline (purple) scheme for Android < 12. */
     private void loadBaseline() {
         if (dark) {
             primary = 0xFFD0BCFF; onPrimary = 0xFF381E72;
