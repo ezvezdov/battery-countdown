@@ -434,6 +434,75 @@ final class M3 {
         }
     }
 
+    /**
+     * M3 switch: 52x32dp track; on = primary track with a 24dp onPrimary thumb on the right,
+     * off = outlined track with a 16dp outline-colored thumb on the left. A CompoundButton, so
+     * checked state, click toggling and accessibility ("Switch") come for free.
+     */
+    static class Toggle extends android.widget.CompoundButton {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final M3 m;
+
+        Toggle(Context c, M3 m) {
+            super(c);
+            this.m = m;
+            setButtonDrawable(null);
+            setBackground(null);
+            setClickable(true);  // not clickable by default when created without a style
+            setFocusable(true);
+            setMinimumWidth(m.dp(52 + 8));
+            setMinimumHeight(m.dp(48));
+        }
+
+        @Override
+        protected void onMeasure(int w, int h) {
+            setMeasuredDimension(m.dp(52 + 8), m.dp(48));
+        }
+
+        @Override
+        public CharSequence getAccessibilityClassName() {
+            return android.widget.Switch.class.getName();
+        }
+
+        @Override
+        public void setChecked(boolean checked) {
+            super.setChecked(checked);
+            invalidate(); // drawn in onDraw, not by a state-list drawable
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float tw = m.dp(52), th = m.dp(32);
+            float left = getWidth() - tw - m.dp(4), top = (getHeight() - th) / 2f, r = th / 2f;
+            RectF track = new RectF(left, top, left + tw, top + th);
+            boolean on = isChecked();
+            float alpha = isEnabled() ? 1f : 0.38f;
+            p.setAlpha(255);
+            if (on) {
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(m.primary);
+                p.setAlpha((int) (255 * alpha));
+                cv.drawRoundRect(track, r, r, p);
+                p.setColor(m.onPrimary);
+                p.setAlpha((int) (255 * alpha));
+                cv.drawCircle(track.right - r, track.centerY(), m.dp(12), p);
+            } else {
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(m.surfaceContainerHighest);
+                p.setAlpha((int) (255 * alpha));
+                cv.drawRoundRect(track, r, r, p);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(m.dp(2));
+                p.setColor(m.outline);
+                p.setAlpha((int) (255 * alpha));
+                RectF inner = new RectF(track.left + m.dp(1), track.top + m.dp(1), track.right - m.dp(1), track.bottom - m.dp(1));
+                cv.drawRoundRect(inner, r - m.dp(1), r - m.dp(1), p);
+                p.setStyle(Paint.Style.FILL);
+                cv.drawCircle(track.left + r, track.centerY(), m.dp(8), p);
+            }
+        }
+    }
+
     /** M3 radio button glyph: 2dp ring, filled 10dp dot when selected. */
     static class Radio extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);

@@ -209,7 +209,12 @@ public class MainActivity extends Activity {
                 heroLevel.setText(level + "%");
                 heroBar.set(level / 100f);
                 heroState.setText(plugged ? R.string.state_charging : R.string.state_battery);
-                String watching = getString(R.string.hero_watching, prefs.getInt("warnLevel", 3));
+                String watching = AlertModes.warn(MainActivity.this)
+                        ? getString(R.string.hero_watching, prefs.getInt("warnLevel", 3))
+                        : AlertModes.countdown(MainActivity.this)
+                        ? getString(R.string.hero_countdown_only, WatchService.countdownLabel(
+                                MainActivity.this, prefs.getInt("countdownStart", 120)))
+                        : getString(R.string.hero_all_off);
                 heroEstimate.setText(!plugged && est >= 0
                         ? getString(R.string.hero_estimate, minutes(est))
                         : watching);

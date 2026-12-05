@@ -60,13 +60,18 @@ public class SettingsActivity extends Activity {
     private View alertsCard() {
         LinearLayout c = m.card(m.surfaceContainer);
         setting(c, getString(R.string.warn_title), "warnLevel", 3, new int[]{2, 3, 5, 10}, 1, 50,
-                getString(R.string.unit_percent), v -> v + "%", v -> getString(R.string.warn_desc, v), 0);
+                getString(R.string.unit_percent), v -> v + "%", v -> getString(R.string.warn_desc, v), 0,
+                AlertModes.PREF_WARN, getString(R.string.warn_off_desc));
         LinearLayout.LayoutParams dp = lp(MATCH, Math.max(1, m.dp(1)), m.dp(16));
         c.addView(m.divider(), dp);
         setting(c, getString(R.string.countdown_title), "countdownStart", 120, new int[]{30, 60, 120, 300}, 10, 3600,
-                getString(R.string.unit_seconds), this::duration, v -> getString(R.string.countdown_desc, duration(v)), m.dp(16));
+                getString(R.string.unit_seconds), this::duration, v -> getString(R.string.countdown_desc, duration(v)), m.dp(16),
+                AlertModes.PREF_COUNTDOWN, getString(R.string.countdown_off_desc));
+        c.addView(m.divider(), lp(MATCH, Math.max(1, m.dp(1)), m.dp(16)));
+        deliverySetting(c);
         c.addView(m.divider(), lp(MATCH, Math.max(1, m.dp(1)), m.dp(16)));
         colorSetting(c);
+        updateColorEnabled();
         return c;
     }
 
@@ -74,7 +79,11 @@ public class SettingsActivity extends Activity {
             R.string.color_yellow, R.string.color_accent};
 
     /** Alert screen color: four swatches, the color's name, and a small live preview. */
-    private void colorSetting(LinearLayout parent) {
+    private void colorSetting(LinearLayout card) {
+        LinearLayout parent = new LinearLayout(this);
+        parent.setOrientation(LinearLayout.VERTICAL);
+        card.addView(parent, lp(MATCH, WRAP, 0));
+        colorBox = parent;
         parent.addView(m.titleMedium(getString(R.string.alert_color_title), m.onSurface), lp(MATCH, WRAP, m.dp(16)));
         TextView name = m.bodyMedium("", m.onSurfaceVariant);
         parent.addView(name, lp(MATCH, WRAP, m.dp(4)));
@@ -114,6 +123,7 @@ public class SettingsActivity extends Activity {
                 sw.setOnClickListener(v -> {
                     prefs.edit().putString(AlertColors.PREF, key).apply();
                     render[0].run();
+                    updateColorEnabled();
                 });
                 LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(m.dp(48), m.dp(48));
                 if (i > 0) sp.leftMargin = m.dp(12);
@@ -190,8 +200,19 @@ public class SettingsActivity extends Activity {
      * chips. Picking a chip saves immediately and updates the explanation.
      */
     private void setting(LinearLayout parent, String title, String key, int def, int[] presets,
-                         int min, int max, String unit, Label chipLabel, Label explain, int top) {
-        parent.addView(m.titleMedium(title, m.onSurface), lp(MATCH, WRAP, top));
+                         int min, int max, String unit, Label chipLabel, Label explain, int top,
+                         String enableKey, String offText) {
+        // headline, with an on/off switch on the right when the setting can be turned off
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(m.titleMedium(title, m.onSurface), new LinearLayout.LayoutParams(0, WRAP, 1));
+        M3.Toggle sw = null;
+        if (enableKey != null) {
+            sw = m3Switch(prefs.getBoolean(enableKey, true));
+            sw.setContentDescription(title);
+            head.addView(sw);
+        }
+        parent.addView(head, lp(MATCH, WRAP, top));
         TextView desc = m.bodyMedium("", m.onSurfaceVariant);
         parent.addView(desc, lp(MATCH, WRAP, m.dp(4)));
         // Chips share the row equally, so long translations never get cut off.
@@ -215,7 +236,10 @@ public class SettingsActivity extends Activity {
         Runnable[] render = new Runnable[1];
         render[0] = () -> {
             int cur = prefs.getInt(key, def);
-            desc.setText(explain.of(cur));
+            boolean on = enableKey == null || prefs.getBoolean(enableKey, true);
+            desc.setText(on ? explain.of(cur) : offText);
+            setEnabledDeep(chips, on);
+            setEnabledDeep(manual, on);
             boolean custom = true;
             for (int pv : presets) if (pv == cur) custom = false;
             manual.setText(custom ? "✎  " + getString(R.string.custom_selected, chipLabel.of(cur))
@@ -244,7 +268,88 @@ public class SettingsActivity extends Activity {
             prefs.edit().putInt(key, val).apply();
             render[0].run();
         }));
+        if (sw != null) sw.setOnCheckedChangeListener((b, checked) -> {
+            prefs.edit().putBoolean(enableKey, checked).apply();
+            render[0].run();
+            Monitor.check(this, true); // e.g. switching the warning on at 3% alerts right away
+        });
         render[0].run();
+    }
+
+    private M3.Toggle m3Switch(boolean checked) {
+        M3.Toggle sw = new M3.Toggle(this, m);
+        sw.setChecked(checked);
+        return sw;
+    }
+
+    /** Dims and disables a view and all its children (M3: 38% opacity for disabled content). */
+    private static void setEnabledDeep(View v, boolean on) {
+        v.setEnabled(on);
+        v.setAlpha(on ? 1f : 0.38f);
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                g.getChildAt(i).setEnabled(on);
+                g.getChildAt(i).setClickable(on);
+            }
+        }
+    }
+
+    private static final String[] DELIVERY_KEYS = AlertModes.DELIVERIES;
+    private static final int[] DELIVERY_NAMES = {R.string.delivery_notification, R.string.delivery_screen,
+            R.string.delivery_both};
+    private static final int[] DELIVERY_DESCS = {R.string.delivery_desc_notification,
+            R.string.delivery_desc_screen, R.string.delivery_desc_both};
+
+    /** How to alert: notification, full screen, or both. */
+    private void deliverySetting(LinearLayout parent) {
+        parent.addView(m.titleMedium(getString(R.string.delivery_title), m.onSurface), lp(MATCH, WRAP, m.dp(16)));
+        TextView desc = m.bodyMedium("", m.onSurfaceVariant);
+        parent.addView(desc, lp(MATCH, WRAP, m.dp(4)));
+        LinearLayout chips = new LinearLayout(this);
+        chips.setBaselineAligned(false);
+        parent.addView(chips, lp(MATCH, WRAP, m.dp(12)));
+        Runnable[] render = new Runnable[1];
+        render[0] = () -> {
+            String cur = AlertModes.delivery(this);
+            chips.removeAllViews();
+            for (int i = 0; i < DELIVERY_KEYS.length; i++) {
+                String k = DELIVERY_KEYS[i];
+                if (k.equals(cur)) desc.setText(DELIVERY_DESCS[i]);
+                TextView chip = m.filterChip(getString(DELIVERY_NAMES[i]), k.equals(cur));
+                chip.setPadding(m.dp(4), 0, m.dp(4), 0);
+                chip.setSingleLine(false);
+                chip.setMaxLines(1);
+                chip.setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+                chip.setOnClickListener(x -> {
+                    prefs.edit().putString(AlertModes.PREF_DELIVERY, k).apply();
+                    render[0].run();
+                    updateColorEnabled();
+                });
+                LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, m.dp(36), 1);
+                if (i > 0) cp.leftMargin = m.dp(8);
+                chips.addView(chip, cp);
+            }
+        };
+        render[0].run();
+    }
+
+    private LinearLayout colorBox;
+
+    /** The screen color only matters when the full-screen alert is used. */
+    private void updateColorEnabled() {
+        if (colorBox == null) return;
+        boolean on = AlertModes.screen(this);
+        colorBox.setAlpha(on ? 1f : 0.38f); // dim once, here; children only lose clickability
+        setClickableDeep(colorBox, on);
+    }
+
+    private static void setClickableDeep(View v, boolean on) {
+        if (v instanceof Swatch) { v.setClickable(on); v.setEnabled(on); }
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) setClickableDeep(g.getChildAt(i), on);
+        }
     }
 
     interface IntSink { void put(int v); }
