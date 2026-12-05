@@ -39,6 +39,8 @@ public class WatchService extends Service {
     static final String TAG = "BattCountdown";
     static final String PREFS = "prefs";
     static final String CH_ALERT = "alert2";
+    /** "Full screen only": the service still needs a notification, so it is minimized. */
+    static final String CH_ALERT_QUIET = "alert_quiet";
     /** Channels of the old always-on service; deleted so they vanish from the app's settings. */
     private static final String[] OLD_CHANNELS = {"status", "service_hidden"};
     static final int NOTIF_ALERT = 2;
@@ -125,12 +127,19 @@ public class WatchService extends Service {
             startTest();
         } else if (ACTION_HIDE.equals(a)) {
             hide();
-        } else if (mode == MODE_NONE && !testMode) {
+        } else if (mode == MODE_NONE && !testMode && !plugged && level >= 0) {
             // real alert: only if it is still due (the battery may have changed meanwhile)
-            if (!plugged && level >= 0 && level <= warnLevel()) {
+            if (AlertModes.warn(this) && level <= warnLevel()) {
                 warnedLevel = level;
                 mode = MODE_WARN;
                 hidden = false;
+            } else if (AlertModes.countdown(this)) {
+                // warning switched off: start straight with the countdown if it is due
+                readSample();
+                estimateSec = computeEstimate();
+                if (estimateSec >= 0 ? estimateSec <= countdownStart() + Monitor.COUNTDOWN_SLACK_S : level <= 1) {
+                    startCountdown(estimateSec >= 0 ? estimateSec : 30);
+                }
             }
         }
         // A service started with startForegroundService() must call startForeground() even if it
@@ -312,6 +321,14 @@ public class WatchService extends Service {
         if (testMode) { testTick(); return; }
         if (plugged) return;
 
+        // The user may switch an alert off while it is showing.
+        if ((mode == MODE_WARN && !AlertModes.warn(this))
+                || (mode == MODE_COUNTDOWN && !AlertModes.countdown(this))) {
+            clearAlert();
+            stopNow();
+            return;
+        }
+
         if (tick % 5 == 1) {
             readSample();
             estimateSec = computeEstimate();
@@ -320,7 +337,7 @@ public class WatchService extends Service {
         }
 
         // 1) Warning at the threshold, and again at every percent below it.
-        if (level <= warnLevel() && level < warnedLevel) {
+        if (AlertModes.warn(this) && level <= warnLevel() && level < warnedLevel) {
             warnedLevel = level;
             if (mode == MODE_NONE) mode = MODE_WARN;
             hidden = false;
@@ -329,8 +346,8 @@ public class WatchService extends Service {
         }
 
         // 2) Countdown when the estimate falls below the threshold (or at 1% with no estimate).
-        boolean shouldCount = (estimateSec >= 0 && estimateSec <= countdownStart())
-                || (estimateSec < 0 && level <= 1);
+        boolean shouldCount = AlertModes.countdown(this)
+                && ((estimateSec >= 0 && estimateSec <= countdownStart()) || (estimateSec < 0 && level <= 1));
         if (mode != MODE_COUNTDOWN && shouldCount) startCountdown(estimateSec >= 0 ? estimateSec : 30);
 
         if (mode == MODE_COUNTDOWN) displaySec = remaining();
@@ -396,7 +413,7 @@ public class WatchService extends Service {
     // ------------------------------------------------------------------ alert UI
 
     private void showAlertScreen() {
-        if (hidden) return;
+        if (hidden || !AlertModes.screen(this)) return; // "notification only"
         try {
             Intent i = new Intent(this, AlertActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -460,7 +477,8 @@ public class WatchService extends Service {
         String title = countdown
                 ? getString(R.string.alert_countdown_title)
                 : getString(R.string.notif_low, Math.max(level, 0));
-        Notification.Builder b = new Notification.Builder(this, CH_ALERT)
+        boolean popup = AlertModes.notification(this);
+        Notification.Builder b = new Notification.Builder(this, popup ? CH_ALERT : CH_ALERT_QUIET)
                 .setSmallIcon(R.drawable.ic_stat_countdown)
                 .setContentTitle(title)
                 .setContentText(getString(R.string.notif_plug_hint))
@@ -476,14 +494,14 @@ public class WatchService extends Service {
                     .setShowWhen(true)
                     .setWhen(deadlineWall);
         }
-        if (!hidden) b.setFullScreenIntent(pi, true);
-        if (Build.VERSION.SDK_INT >= 36) {
+        if (!hidden && AlertModes.screen(this)) b.setFullScreenIntent(pi, true);
+        if (Build.VERSION.SDK_INT >= 36 && popup) {
             // Android 16+ Live Update (status bar chip): the timer above, or the battery level.
             b.setRequestPromotedOngoing(true);
             if (!countdown) b.setShortCriticalText(Math.max(level, 0) + "%");
         }
         Notification n = b.build();
-        if (Build.VERSION.SDK_INT >= 36 && !n.hasPromotableCharacteristics()) {
+        if (Build.VERSION.SDK_INT >= 36 && popup && !n.hasPromotableCharacteristics()) {
             Log.w(TAG, "alert notification is not promotable to a Live Update");
         }
         return n;
@@ -518,7 +536,7 @@ public class WatchService extends Service {
         if (wl != null && wl.isHeld()) wl.release();
     }
 
-    /** The only channel: alerts. Also deletes the channels of the old always-on service. */
+    /** Alert channels (normal and minimized). Also deletes the channels of the old always-on service. */
     static void createChannels(Context ctx) {
         NotificationManager nm = ctx.getSystemService(NotificationManager.class);
         for (String id : OLD_CHANNELS) nm.deleteNotificationChannel(id);
@@ -528,5 +546,11 @@ public class WatchService extends Service {
         a.setSound(null, null); // silent on purpose
         a.enableVibration(false);
         nm.createNotificationChannel(a);
+        NotificationChannel q = new NotificationChannel(CH_ALERT_QUIET,
+                ctx.getString(R.string.channel_alert_quiet), NotificationManager.IMPORTANCE_MIN);
+        q.setSound(null, null);
+        q.enableVibration(false);
+        q.setShowBadge(false);
+        nm.createNotificationChannel(q);
     }
 }

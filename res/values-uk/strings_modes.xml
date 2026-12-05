@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/alert-modes: what to alert about and how -->
+<resources>
+    <string name="delivery_title">Як попереджати</string>
+    <string name="delivery_notification">Сповіщення</string>
+    <string name="delivery_screen">Весь екран</string>
+    <string name="delivery_both">Обидва</string>
+    <string name="delivery_desc_notification">Лише сповіщення, без повноекранного вікна</string>
+    <string name="delivery_desc_screen">Лише повноекранне вікно; його сповіщення згорнуте</string>
+    <string name="delivery_desc_both">Сповіщення і повноекранне вікно</string>
+    <string name="warn_off_desc">Вимкнено: без попередження при низькому заряді</string>
+    <string name="countdown_off_desc">Вимкнено: без відліку перед вимкненням</string>
+    <string name="hero_countdown_only">Стеження працює. Відлік почнеться за %s до вимкнення.</string>
+    <string name="hero_all_off">Усі попередження вимкнено. Увімкни їх у налаштуваннях.</string>
+    <string name="channel_alert_quiet">Скоро вимкнеться (згорнуто)</string>
+</resources>

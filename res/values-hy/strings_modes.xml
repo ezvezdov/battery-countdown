@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/alert-modes: what to alert about and how -->
+<resources>
+    <string name="delivery_title">Ինչպես զգուշացնել</string>
+    <string name="delivery_notification">Ծանուցում</string>
+    <string name="delivery_screen">Ամբողջ էկրան</string>
+    <string name="delivery_both">Երկուսն էլ</string>
+    <string name="delivery_desc_notification">Միայն ծանուցում, առանց ամբողջ էկրանի պատուհանի</string>
+    <string name="delivery_desc_screen">Միայն ամբողջ էկրանի պատուհան, ծանուցումը ծալված է</string>
+    <string name="delivery_desc_both">Ծանուցում և ամբողջ էկրանի պատուհան</string>
+    <string name="warn_off_desc">Անջատված է․ առանց զգուշացման ցածր լիցքի դեպքում</string>
+    <string name="countdown_off_desc">Անջատված է․ առանց հետհաշվարկի անջատումից առաջ</string>
+    <string name="hero_countdown_only">Հետևումը միացված է։ Հետհաշվարկը կսկսվի անջատումից %s առաջ։</string>
+    <string name="hero_all_off">Բոլոր զգուշացումներն անջատված են։ Միացրու դրանք կարգավորումներում։</string>
+    <string name="channel_alert_quiet">Շուտով կանջատվի (ծալված)</string>
+</resources>

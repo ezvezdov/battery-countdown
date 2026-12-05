@@ -47,11 +47,62 @@ final class Monitor {
     static int warnLevel(Context ctx) { return prefs(ctx).getInt("warnLevel", 3); }
 
     /** Below this level (and not charging) the battery is checked every few minutes. */
-    static int activeLevel(Context ctx) { return Math.max(15, warnLevel(ctx) + 10); }
+    static int activeLevel(Context ctx) {
+        return AlertModes.warn(ctx) ? Math.max(15, warnLevel(ctx) + 10) : 15;
+    }
+
+    /** The level the checks home in on: the warning level, or ~2% when only the countdown is on. */
+    private static int focusLevel(Context ctx) {
+        return AlertModes.warn(ctx) ? warnLevel(ctx) : 2;
+    }
 
     /** True when an alert is due right now, i.e. the service has to run. */
     static boolean alertDue(Context ctx, Battery b) {
-        return !b.plugged && b.level >= 0 && b.level <= warnLevel(ctx);
+        if (b.plugged || b.level < 0) return false;
+        if (AlertModes.warn(ctx) && b.level <= warnLevel(ctx)) return true;
+        return countdownDue(ctx, b);
+    }
+
+    /**
+     * With the warning off nothing runs before the countdown, so the check itself estimates the
+     * time left; the margin covers the time until the next check.
+     */
+    static boolean countdownDue(Context ctx, Battery b) {
+        if (!AlertModes.countdown(ctx) || b.plugged || b.level < 0 || b.level > 5) return false;
+        double est = quickEstimate(ctx, b.level);
+        if (est < 0) return b.level <= 1; // no estimate possible: start at 1%
+        return est <= countdownStart(ctx) + COUNTDOWN_SLACK_S;
+    }
+
+    /** Started this much early at most, since the next check could come too late otherwise. */
+    static final int COUNTDOWN_SLACK_S = 20;
+
+    static int countdownStart(Context ctx) { return prefs(ctx).getInt("countdownStart", 120); }
+
+    /**
+     * Countdown only: check again shortly before the countdown is due (15 s - 3 min), so it starts
+     * close to the configured "N min before shutdown" rather than up to an interval too early.
+     */
+    private static long countdownCheckDelay(Context ctx, Battery b, long fallback) {
+        if (AlertModes.warn(ctx) || b.level > 5) return fallback;
+        double est = quickEstimate(ctx, b.level);
+        if (est < 0) return fallback;
+        double until = est - countdownStart(ctx) - COUNTDOWN_SLACK_S;
+        return (long) Math.max(15_000, Math.min(fallback, until * 0.8 * 1000));
+    }
+
+    /** Seconds until shutdown from one instant reading (the service refines it while running). */
+    static double quickEstimate(Context ctx, int level) {
+        if (level <= 0) return 5;
+        BatteryManager bm = ctx.getSystemService(BatteryManager.class);
+        long cc = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
+        long cur = -bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW); // + = discharging
+        if (cc <= 0 || cc == Long.MIN_VALUE || cc / (double) level > 200_000) return -1;
+        long zeroCc = prefs(ctx).getLong("zeroCc", Long.MIN_VALUE);
+        double rem = zeroCc != Long.MIN_VALUE && zeroCc >= 0 && zeroCc < cc + 500_000
+                ? cc - zeroCc
+                : (double) cc / level * (level - 0.5);
+        return Math.max(0, rem / Math.max(cur, 20_000) * 3600.0);
     }
 
     /**
@@ -61,6 +112,7 @@ final class Monitor {
      */
     static void check(Context ctx, boolean mayStartService) {
         BatteryCheckJob.schedule(ctx);
+        if (!AlertModes.anyEnabled(ctx)) { cancelCheck(ctx); return; } // all alerts switched off
         Battery b = read(ctx);
         if (b.plugged || b.level < 0 || b.level > activeLevel(ctx)) {
             cancelCheck(ctx);
@@ -73,8 +125,8 @@ final class Monitor {
             return;
         }
         // low but not yet at the warning level: look again soon, sooner when close to it
-        int gap = b.level - warnLevel(ctx);
-        scheduleCheck(ctx, gap <= 2 ? 60_000 : 180_000);
+        int gap = b.level - focusLevel(ctx);
+        scheduleCheck(ctx, countdownCheckDelay(ctx, b, gap <= 2 ? 60_000 : 180_000));
     }
 
     static void scheduleCheck(Context ctx, long delayMs) {
