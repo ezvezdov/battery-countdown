@@ -42,7 +42,7 @@ public class WatchService extends Service {
     /** "Full screen only": the service still needs a notification, so it is minimized. */
     static final String CH_ALERT_QUIET = "alert_quiet";
     /** Channels of the old always-on service; deleted so they vanish from the app's settings. */
-    private static final String[] OLD_CHANNELS = {"status", "service_hidden"};
+    private static final String[] OLD_CHANNELS = {"status", "service_hidden", "charge_limit"};
     static final int NOTIF_ALERT = 2;
     static final String ACTION_ALERT = "dev.lowbattery.countdown.ALERT";
     static final String ACTION_TEST = "dev.lowbattery.countdown.TEST";
