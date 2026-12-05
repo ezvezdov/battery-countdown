@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/vibration-option -->
+<resources>
+    <string name="feedback_title">Гук і вібрацыя</string>
+    <string name="vibrate_title">Вібрацыя</string>
+    <string name="vibrate_desc">Вібраваць на пачатку папярэджання і кожную секунду ў апошнія 10 секунд</string>
+    <string name="sound_title">Гук</string>
+    <string name="sound_desc">Сігнал на пачатку папярэджання і кожную секунду ў апошнія 10 секунд (гучнасць будзільніка)</string>
+    <string name="feedback_off">Выключана: ціха</string>
+</resources>

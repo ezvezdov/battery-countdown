@@ -53,8 +53,37 @@ public class SettingsActivity extends Activity {
 
         root.addView(sectionHeader(getString(R.string.alerts_title), 0));
         root.addView(alertsCard(), lp(MATCH, WRAP, m.dp(8)));
+        root.addView(sectionHeader(getString(R.string.feedback_title), m.dp(24)));
+        root.addView(feedbackCard(), lp(MATCH, WRAP, m.dp(8)));
         root.addView(sectionHeader(getString(R.string.language_title), m.dp(24)));
         root.addView(languageCard(), lp(MATCH, WRAP, m.dp(8)));
+    }
+
+    /** Optional vibration and sound (off by default). */
+    private View feedbackCard() {
+        LinearLayout c = m.card(m.surfaceContainer);
+        switchRow(c, getString(R.string.vibrate_title), getString(R.string.vibrate_desc), AlertFeedback.PREF_VIBRATE, 0);
+        c.addView(m.divider(), lp(MATCH, Math.max(1, m.dp(1)), m.dp(16)));
+        switchRow(c, getString(R.string.sound_title), getString(R.string.sound_desc), AlertFeedback.PREF_SOUND, m.dp(16));
+        return c;
+    }
+
+    /** Title + switch on one line, with an explanation below that follows the switch. */
+    private void switchRow(LinearLayout parent, String title, String onText, String key, int top) {
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(m.titleMedium(title, m.onSurface), new LinearLayout.LayoutParams(0, WRAP, 1));
+        M3.Toggle sw = new M3.Toggle(this, m);
+        sw.setContentDescription(title);
+        sw.setChecked(prefs.getBoolean(key, false));
+        head.addView(sw);
+        parent.addView(head, lp(MATCH, WRAP, top));
+        TextView desc = m.bodyMedium(sw.isChecked() ? onText : getString(R.string.feedback_off), m.onSurfaceVariant);
+        parent.addView(desc, lp(MATCH, WRAP, m.dp(4)));
+        sw.setOnCheckedChangeListener((b, checked) -> {
+            prefs.edit().putBoolean(key, checked).apply();
+            desc.setText(checked ? onText : getString(R.string.feedback_off));
+        });
     }
 
     private View alertsCard() {

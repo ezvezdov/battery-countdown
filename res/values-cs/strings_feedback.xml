@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/vibration-option -->
+<resources>
+    <string name="feedback_title">Zvuk a vibrace</string>
+    <string name="vibrate_title">Vibrace</string>
+    <string name="vibrate_desc">Zavibrovat na začátku upozornění a každou sekundu v posledních 10 sekundách</string>
+    <string name="sound_title">Zvuk</string>
+    <string name="sound_desc">Pípnout na začátku upozornění a každou sekundu v posledních 10 sekundách (hlasitost budíku)</string>
+    <string name="feedback_off">Vypnuto: potichu</string>
+</resources>

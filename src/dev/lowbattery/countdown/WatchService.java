@@ -133,8 +133,10 @@ public class WatchService extends Service {
                 warnedLevel = level;
                 mode = MODE_WARN;
                 hidden = false;
+                AlertFeedback.alertStarted(this);
             } else if (AlertModes.countdown(this)) {
                 // warning switched off: start straight with the countdown if it is due
+                // (startCountdown plays the optional start cue itself)
                 readSample();
                 estimateSec = computeEstimate();
                 if (estimateSec >= 0 ? estimateSec <= countdownStart() + Monitor.COUNTDOWN_SLACK_S : level <= 1) {
@@ -314,6 +316,18 @@ public class WatchService extends Service {
         hidden = false;
         postAlertNotification();
         showAlertScreen();
+        AlertFeedback.alertStarted(this);
+        lastTickSecond = -1;
+    }
+
+    private int lastTickSecond = -1;
+
+    /** Optional vibration/sound tick once per second in the last seconds (not after "Close"). */
+    private void feedbackTick() {
+        int s = (int) Math.ceil(displaySec);
+        if (hidden || s == lastTickSecond) return;
+        lastTickSecond = s;
+        AlertFeedback.tick(this, s);
     }
 
     private void onTick() {
@@ -343,6 +357,7 @@ public class WatchService extends Service {
             hidden = false;
             postAlertNotification();
             showAlertScreen();
+            AlertFeedback.alertStarted(this);
         }
 
         // 2) Countdown when the estimate falls below the threshold (or at 1% with no estimate).
@@ -350,7 +365,10 @@ public class WatchService extends Service {
                 && ((estimateSec >= 0 && estimateSec <= countdownStart()) || (estimateSec < 0 && level <= 1));
         if (mode != MODE_COUNTDOWN && shouldCount) startCountdown(estimateSec >= 0 ? estimateSec : 30);
 
-        if (mode == MODE_COUNTDOWN) displaySec = remaining();
+        if (mode == MODE_COUNTDOWN) {
+            displaySec = remaining();
+            feedbackTick();
+        }
     }
 
     /**
@@ -375,6 +393,7 @@ public class WatchService extends Service {
 
     private void testTick() {
         displaySec = remaining();
+        feedbackTick();
         if (displaySec <= 0) {
             testMode = false;
             clearAlert();
@@ -424,6 +443,7 @@ public class WatchService extends Service {
     }
 
     private void clearAlert() {
+        AlertFeedback.stop(this);
         mode = MODE_NONE;
         hidden = false;
         getSystemService(NotificationManager.class).cancel(NOTIF_ALERT);
@@ -451,6 +471,7 @@ public class WatchService extends Service {
 
     void hide() {
         hidden = true;
+        AlertFeedback.stop(this);
         AlertActivity a = AlertActivity.current;
         if (a != null) a.finish();
         postAlertNotification();

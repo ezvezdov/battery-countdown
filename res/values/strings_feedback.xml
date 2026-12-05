@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/vibration-option -->
+<resources>
+    <string name="feedback_title">Sound &amp; vibration</string>
+    <string name="vibrate_title">Vibration</string>
+    <string name="vibrate_desc">Vibrate when an alert starts and every second in the last 10 seconds</string>
+    <string name="sound_title">Sound</string>
+    <string name="sound_desc">Beep when an alert starts and every second in the last 10 seconds (alarm volume)</string>
+    <string name="feedback_off">Off: silent</string>
+</resources>
