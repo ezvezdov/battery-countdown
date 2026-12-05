@@ -26,7 +26,7 @@ import android.widget.TextView;
  * Tiny Material 3 toolkit without AndroidX: dynamic (wallpaper) color roles,
  * the M3 type scale in Google Sans, and M3 shaped components (buttons, cards, fields, progress).
  */
-final class M3 {
+public final class M3 {
     final Context c;
     final boolean dark;
     final float density;
