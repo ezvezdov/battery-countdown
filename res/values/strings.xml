@@ -34,11 +34,8 @@
     <string name="state_starting">Service is starting…</string>
     <string name="hero_watching">Monitoring is on. I’ll warn you at %d%%.</string>
     <string name="hero_estimate">About %s until shutdown</string>
-    <string name="notif_watching">Watching the battery</string>
-    <string name="notif_off_in">Turns off in ~%s</string>
     <string name="notif_low">Battery %d%% — put it on charge</string>
     <string name="notif_plug_hint">Plug in the charger — this notification will disappear by itself</string>
-    <string name="channel_status">Battery monitoring</string>
     <string name="channel_alert">Shutting down soon</string>
     <string name="alerts_title">Alerts</string>
     <string name="back">Back</string>

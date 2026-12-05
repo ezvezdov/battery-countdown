@@ -33,11 +33,8 @@
     <string name="state_starting">Служба запускається…</string>
     <string name="hero_watching">Стеження працює. Попереджу при %d%%.</string>
     <string name="hero_estimate">До вимкнення ≈ %s</string>
-    <string name="notif_watching">Стежу за батареєю</string>
-    <string name="notif_off_in">Вимкнеться через ~%s</string>
     <string name="notif_low">Батарея %d%% — постав на зарядку</string>
     <string name="notif_plug_hint">Підключи зарядку — сповіщення зникне саме</string>
-    <string name="channel_status">Стеження за батареєю</string>
     <string name="channel_alert">Скоро вимкнеться</string>
     <string name="alerts_title">Попередження</string>
     <string name="back">Назад</string>
