@@ -17,6 +17,10 @@ import android.graphics.drawable.shapes.OvalShape
 import android.os.Build
 import android.os.Bundle
 import android.os.LocaleList
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ImageSpan
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -31,8 +35,8 @@ import java.util.Locale
 
 /**
  * Settings screen, laid out like the Android 16+ Settings app: a pinned title bar with a round
- * back button, groups of rounded items on a tinted background, Expressive switches, and values
- * picked in a dialog (presets, or any value entered by hand).
+ * back button, groups of rounded items on a tinted background and Expressive switches. Values are
+ * picked with preset chips or entered by hand.
  */
 class SettingsActivity : Activity() {
     private lateinit var prefs: SharedPreferences
@@ -72,41 +76,97 @@ class SettingsActivity : Activity() {
     // ---------------------------------------------------------------- alerts
 
     private fun warnItem() = valueSwitchItem(
-        getString(R.string.warn_title), "warnLevel", 3, intArrayOf(2, 3, 5, 10), 1, 50,
+        getString(R.string.warn_title), "warnLevel", 3, intArrayOf(2, 3, 5), 1, 50,
         getString(R.string.unit_percent), { "$it%" }, { getString(R.string.warn_desc, it) },
         AlertModes.PREF_WARN, getString(R.string.warn_off_desc),
     )
 
     private fun countdownItem() = valueSwitchItem(
-        getString(R.string.countdown_title), "countdownStart", 120, intArrayOf(30, 60, 120, 300), 10, 3600,
+        getString(R.string.countdown_title), "countdownStart", 120, intArrayOf(30, 60, 120), 10, 3600,
         getString(R.string.unit_seconds), ::duration, { getString(R.string.countdown_desc, duration(it)) },
-        AlertModes.PREF_COUNTDOWN, getString(R.string.countdown_off_desc),
+        AlertModes.PREF_COUNTDOWN, getString(R.string.countdown_off_desc), ::shortDuration,
     )
 
     private fun duration(sec: Int): String = WatchService.countdownLabel(this, sec)
 
+    /** For the narrow custom chip: "45 s", "10 min", or "1:30" instead of "1 min 30 s". */
+    private fun shortDuration(sec: Int): String =
+        if (sec < 60 || sec % 60 == 0) duration(sec) else WatchService.fmt(sec.toDouble())
+
     /**
-     * Two-target item, like "Adaptive brightness" in Settings: the text opens a picker for the
-     * value, the switch after the divider turns the alert on or off.
+     * Setting with an on/off switch in its title row, a sentence explaining the current choice,
+     * and a row of chips: three presets (one tap saves) and a fourth "✎" chip to enter any other
+     * value, which then shows that value ("✎ 7%") and stays selected.
      */
     private fun valueSwitchItem(
         title: String, key: String, def: Int, presets: IntArray, min: Int, max: Int, unit: String,
         label: (Int) -> String, explain: (Int) -> String, enableKey: String, offText: String,
+        customLabel: (Int) -> String = label,
     ): View {
+        val outer = LinearLayout(this)
+        outer.orientation = LinearLayout.VERTICAL
+        outer.setPadding(0, 0, 0, m.dp(16))
+
         val item = m.listItem(title, "")
-        item.text.background = m.pressRipple()
-        item.row.addView(m.targetDivider())
+        item.text.setPadding(m.dp(16), m.dp(16), m.dp(16), m.dp(4))
         val sw = M3.Toggle(this, m)
         sw.isChecked = prefs.getBoolean(enableKey, true)
         sw.contentDescription = title
         item.row.addView(sw)
+        outer.addView(item.row, lp(MATCH, WRAP, 0))
+
+        // Chips share the row equally, so long translations never get cut off.
+        val chips = LinearLayout(this)
+        chips.isBaselineAligned = false
+        chips.setPadding(m.dp(16), 0, m.dp(16), 0)
+        outer.addView(chips, lp(MATCH, WRAP, m.dp(8)))
+
+        fun chip(text: CharSequence, selected: Boolean, check: Boolean = true) =
+            m.filterChip(text, selected, check).apply {
+                setPadding(m.dp(4), 0, m.dp(4), 0)
+                isSingleLine = false // auto-size needs maxLines instead of singleLine
+                maxLines = 1
+                setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, TypedValue.COMPLEX_UNIT_SP)
+            }
 
         fun render() {
+            val cur = prefs.getInt(key, def)
             val on = prefs.getBoolean(enableKey, true)
-            item.summary.text = if (on) explain(prefs.getInt(key, def)) else offText
-        }
-        item.text.setOnClickListener {
-            pickValue(title, key, def, presets, min, max, unit, label) { render() }
+            item.summary.text = if (on) explain(cur) else offText
+            chips.removeAllViews()
+            val values = presets.sorted().distinct()
+            values.forEach { v ->
+                val c = chip(label(v), v == cur)
+                c.setOnClickListener {
+                    prefs.edit().putInt(key, v).apply()
+                    render()
+                }
+                chips.addView(c, LinearLayout.LayoutParams(0, m.dp(36), 1f).apply {
+                    if (chips.childCount > 0) leftMargin = m.dp(8)
+                })
+            }
+            val custom = cur !in values
+            // edit icon inline with the text, so it stays centered: "[icon]" or "[icon] 7%"
+            val icon = getDrawable(R.drawable.ic_edit)!!.mutate().apply {
+                setTint(if (custom) m.onSecondaryContainer else m.onSurfaceVariant)
+                setBounds(0, 0, m.dp(18), m.dp(18))
+            }
+            val text = SpannableStringBuilder(" ").apply {
+                setSpan(ImageSpan(icon, ImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                if (custom) append("  ").append(customLabel(cur))
+            }
+            val manual = chip(text, custom, check = false)
+            manual.contentDescription = if (custom) getString(R.string.custom_selected, label(cur))
+                                        else getString(R.string.custom_enter)
+            manual.setOnClickListener {
+                askValue(title, prefs.getInt(key, def), min, max, unit) { v ->
+                    prefs.edit().putInt(key, v).apply()
+                    render()
+                }
+            }
+            chips.addView(manual, LinearLayout.LayoutParams(0, m.dp(36), 1f).apply { leftMargin = m.dp(8) })
+            // after the chips are rebuilt, or the new ones would stay tappable while off
+            setEnabledDeep(chips, on)
         }
         sw.setOnCheckedChangeListener { _, checked ->
             prefs.edit().putBoolean(enableKey, checked).apply()
@@ -114,35 +174,7 @@ class SettingsActivity : Activity() {
             Monitor.check(this, true) // e.g. switching the warning on at 3% alerts right away
         }
         render()
-        return item.row
-    }
-
-    /** Picker dialog: the presets as radio choices, plus "Enter manually…" for any other value. */
-    private fun pickValue(
-        title: String, key: String, def: Int, presets: IntArray, min: Int, max: Int, unit: String,
-        label: (Int) -> String, done: () -> Unit,
-    ) {
-        val cur = prefs.getInt(key, def)
-        val values = presets.sorted().distinct()
-        val custom = cur !in values
-        val manual = if (custom) getString(R.string.custom_selected, label(cur)) else getString(R.string.custom_enter) + "…"
-        val labels = (values.map(label) + manual).toTypedArray()
-        AlertDialog.Builder(this, dialogTheme)
-            .setTitle(title)
-            .setSingleChoiceItems(labels, if (custom) values.size else values.indexOf(cur)) { d, which ->
-                d.dismiss()
-                if (which < values.size) {
-                    prefs.edit().putInt(key, values[which]).apply()
-                    done()
-                } else {
-                    askValue(title, cur, min, max, unit) { v ->
-                        prefs.edit().putInt(key, v).apply()
-                        done()
-                    }
-                }
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        return outer
     }
 
     /** How to alert: notification, full screen, or both (a radio picker, like Settings). */
@@ -386,6 +418,18 @@ class SettingsActivity : Activity() {
         val DELIVERY_DESCS = intArrayOf(
             R.string.delivery_desc_notification, R.string.delivery_desc_screen, R.string.delivery_desc_both
         )
+
+        /** Dims and disables a view and all its children (M3: 38% opacity for disabled content). */
+        fun setEnabledDeep(v: View, on: Boolean) {
+            v.isEnabled = on
+            v.alpha = if (on) 1f else 0.38f
+            if (v is ViewGroup) {
+                for (i in 0 until v.childCount) {
+                    v.getChildAt(i).isEnabled = on
+                    v.getChildAt(i).isClickable = on
+                }
+            }
+        }
 
         fun setClickableDeep(v: View, on: Boolean) {
             if (v is Swatch) {

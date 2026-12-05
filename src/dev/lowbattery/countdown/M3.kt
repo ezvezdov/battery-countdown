@@ -19,6 +19,7 @@ import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Build
 import android.text.InputType
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -279,14 +280,14 @@ class M3(val c: Context) {
         if (subtitle != null) addView(bodyMedium(subtitle, onSurfaceVariant), lp(MATCH, WRAP, dp(4)))
     }
 
-    /** M3 filter chip: 32dp tall, 8dp corners; selected = secondary container with a check mark. */
-    fun filterChip(label: String, selected: Boolean) = text(
-        (if (selected) "✓  " else "") + label, 14f, "google-sans-text", 500,
+    /** M3 filter chip: 32dp tall, 8dp corners; selected = secondary container (with a check mark). */
+    fun filterChip(label: CharSequence, selected: Boolean, check: Boolean = true) = text(
+        if (selected && check) TextUtils.concat("✓  ", label) else label, 14f, "google-sans-text", 500,
         if (selected) onSecondaryContainer else onSurfaceVariant
     ).apply {
         gravity = Gravity.CENTER
         isSingleLine = true
-        setPadding(dp(if (selected) 12 else 16), 0, dp(16), 0)
+        setPadding(dp(if (selected && check) 12 else 16), 0, dp(16), 0)
         minHeight = dp(32)
         val bg = shape(if (selected) secondaryContainer else Color.TRANSPARENT, 8f)
         if (!selected) bg.setStroke(dp(1), outlineVariant)
