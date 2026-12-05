@@ -575,7 +575,8 @@ class WatchService : Service() {
                     b.setStyle(Notification.DecoratedCustomViewStyle())
                         .setCustomContentView(countdownView(R.layout.notif_countdown, title, zero))
                         .setCustomBigContentView(countdownView(R.layout.notif_countdown_big, title, zero))
-                        .setCustomHeadsUpContentView(countdownView(R.layout.notif_countdown_big, title, zero))
+                        // the heads-up card is height-limited: the compact row fits, the tall one is cut
+                        .setCustomHeadsUpContentView(countdownView(R.layout.notif_countdown, title, zero))
                 }
             }
         }
