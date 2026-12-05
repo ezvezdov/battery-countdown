@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds BatteryCountdown.apk without Gradle: aapt2 -> javac -> d8 -> zipalign -> apksigner
+# Builds BatteryCountdown.apk without Gradle: aapt2 -> kotlinc (+ javac) -> R8 -> zipalign -> apksigner
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -31,23 +31,54 @@ fi
 export JAVA_HOME PATH="$JAVA_HOME/bin:$PATH"
 JAVAC="$JAVA_HOME/bin/javac"
 KEYTOOL="$JAVA_HOME/bin/keytool"
+
+# --- Kotlin compiler: $KOTLIN_HOME, kotlinc on PATH, or the one bundled with Android Studio
+if [ -z "${KOTLIN_HOME:-}" ] || [ ! -x "$KOTLIN_HOME/bin/kotlinc" ]; then
+  KOTLIN_HOME=""
+  if command -v kotlinc >/dev/null; then
+    KOTLIN_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v kotlinc)")")")"
+  else
+    for d in /opt/android-studio/plugins/Kotlin/kotlinc "$HOME/android-studio/plugins/Kotlin/kotlinc" \
+             "/Applications/Android Studio.app/Contents/plugins/Kotlin/kotlinc"; do
+      [ -x "$d/bin/kotlinc" ] && KOTLIN_HOME="$d" && break
+    done
+  fi
+fi
+[ -x "${KOTLIN_HOME:-}/bin/kotlinc" ] || die "Kotlin compiler not found; install kotlinc or Android Studio, or set KOTLIN_HOME"
+STDLIB="$KOTLIN_HOME/lib/kotlin-stdlib.jar"
+[ -f "$STDLIB" ] || die "kotlin-stdlib.jar not found in $KOTLIN_HOME/lib"
+
 echo "SDK: $SDK  (build-tools $(basename "$BT"), $(basename "$PLATFORM"))"
 echo "JDK: $JAVA_HOME"
+echo "Kotlin: $KOTLIN_HOME ($(cat "$KOTLIN_HOME/build.txt" 2>/dev/null || echo '?'))"
 
 rm -rf build && mkdir -p build/classes build/dex build/gen
 
 echo "== aapt2 compile + link"
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -o build/unsigned.apk -I "$ANDROID_JAR" --manifest AndroidManifest.xml \
-  -R build/res.zip --java build/gen --auto-add-overlay
+  -R build/res.zip --java build/gen --auto-add-overlay --proguard build/aapt-rules.txt
+
+JAVA_SRC=$(find src build/gen -name '*.java')
+KT_SRC=$(find src -name '*.kt')
+if [ -n "$KT_SRC" ]; then
+  echo "== kotlinc"
+  # Java sources are passed too so Kotlin can refer to them; javac compiles them below.
+  "$KOTLIN_HOME/bin/kotlinc" -jvm-target 11 -no-reflect -no-stdlib -nowarn \
+    -classpath "$ANDROID_JAR:$STDLIB" -d build/classes $KT_SRC $JAVA_SRC
+fi
 
 echo "== javac"
 "$JAVAC" -source 11 -target 11 -Xlint:-options -encoding UTF-8 \
-  -classpath "$ANDROID_JAR" -d build/classes $(find src build/gen -name '*.java')
+  -classpath "$ANDROID_JAR:$STDLIB:build/classes" -d build/classes $JAVA_SRC
 
-echo "== d8"
-"$BT/d8" --min-api 30 --release --lib "$ANDROID_JAR" --output build/dex $(find build/classes -name '*.class')
-(cd build/dex && zip -q -j ../unsigned.apk classes.dex)
+# R8 instead of d8: it drops the unused parts of the Kotlin standard library (~1.8 MB otherwise).
+echo "== r8"
+(cd build/classes && "$JAVA_HOME/bin/jar" cf ../app.jar .)
+"$JAVA_HOME/bin/java" -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 30 \
+  --lib "$ANDROID_JAR" --pg-conf build/aapt-rules.txt --pg-conf proguard-rules.pro \
+  --output build/dex build/app.jar "$STDLIB"
+(cd build/dex && zip -q -j ../unsigned.apk classes*.dex)
 
 echo "== zipalign"
 "$BT/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
