@@ -36,7 +36,7 @@ turning the display on by itself.
 - **Live Update in the status bar** on Android 16+: a chip with the ticking countdown (or the battery level) next to the clock.
 - **Alert color of your choice**: red, orange, yellow or your wallpaper's accent color.
 - **Silent by design** — no sounds or vibration, just the screen.
-- **No permanent notification** — the background service runs without cluttering the shade or the status bar.
+- **No permanent notification** — nothing runs in the background until an alert is due, so there is no "watching the battery" notification; the only notification is the alert itself.
 - **Time-to-shutdown estimate** from the real charge and discharge current, which **learns your phone's actual shutdown point** after the first time it dies at 1%.
 - **Material 3 / Material You** UI with dynamic colors from your wallpaper, dark and light theme, themed (monochrome) icon, predictive back gesture.
 - **6 languages**: Čeština, English, Беларуская, Русский, Українська, Հայերեն — follows the phone language or can be picked in Settings (unsupported languages fall back to English).
@@ -48,15 +48,18 @@ turning the display on by itself.
 Android itself shuts the phone down when the reported level reaches 0%, and an app without root cannot
 delay that. What an app *can* do is see it coming:
 
-1. A small foreground service listens to battery updates (cheap — it only wakes up every second once the battery is low).
-   Android requires a notification for it, so it is posted to a channel with importance *none*: it never shows up.
-   Android 12 and older don't allow hiding it, so there the service runs only while the battery is low
-   (≤ 15% and not charging); a periodic background job checks the battery every ~15 minutes and starts it.
-2. It reads the remaining charge (`BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER`, µAh) and the current
+1. Nothing runs while the battery is fine: a background job glances at it every ~15 minutes.
+   At 15% and below (not charging) exact alarms re-check it every 1–3 minutes — still without any service
+   or notification.
+2. At the warning level a short-lived foreground service starts. Its notification *is* the alert
+   (warning or countdown), and it stops — together with the alert — the moment the charger is plugged in.
+3. It reads the remaining charge (`BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER`, µAh) and the current
    (`BATTERY_PROPERTY_CURRENT_NOW`, µA), smooths the current, and estimates the seconds left until the shutdown point.
-3. The shutdown point is guessed from how much charge one percent took. After the phone actually dies at 1%,
+4. The shutdown point is guessed from how much charge one percent took. After the phone actually dies at 1%,
    the last value seen before the shutdown is stored and used from then on (*calibration*, shown in Diagnostics).
-4. When the estimate drops below the countdown threshold (2 minutes by default), the countdown screen appears.
+5. When the estimate drops below the countdown threshold (2 minutes by default), the countdown screen appears.
+   It counts down to a fixed deadline (moved only when the estimate changes noticeably), so the timer in the
+   notification and in the Android 16+ status bar chip ticks smoothly on its own.
    If the level and the charge counter contradict each other, no estimate is shown rather than a wrong one.
 
 ## Requirements
@@ -89,10 +92,11 @@ The script installs the app and grants all permissions below via `adb`, so there
 
 | Permission | Why |
 |---|---|
-| Notifications | the low-battery alert notification (the background service's own notification is hidden) |
+| Notifications | the low-battery alert (the app shows no other notifications) |
 | Display over other apps | lets the background service open the full-screen countdown |
 | Full-screen notifications | shows the countdown over the lock screen and turns the screen on |
-| Unrestricted battery usage | keeps the service alive when Battery Saver kicks in at low battery (exactly when it matters) |
+| Unrestricted battery usage | keeps the checks and the alert working when Battery Saver kicks in at low battery |
+| Alarms (granted automatically) | exact low-battery checks every few minutes without a background service |
 | Run at startup | starts watching again after a reboot |
 
 The app has no internet permission and collects nothing.
@@ -119,13 +123,16 @@ because Android only installs updates signed with the same key.
 AndroidManifest.xml
 build.sh / install.sh
 src/dev/lowbattery/countdown/
-  WatchService.java     foreground service: battery tracking, estimate, alerts, calibration
+  Monitor.java          decides when to alert: periodic job + exact alarms, no background service
+  WatchService.java     short-lived service while an alert is shown: estimate, countdown, calibration
   AlertActivity.java    the red full-screen warning / countdown
   MainActivity.java     status, tests, missing permissions, diagnostics
   SettingsActivity.java alert thresholds and language
   M3.java               small Material 3 toolkit (colors, type, buttons, chips, cards…) without AndroidX
   Lang.java             per-app language (system setting on Android 13+)
-  BootReceiver.java     restarts the service after boot, triggers calibration
+  BootReceiver.java     resumes the checks after boot, triggers calibration
+  BatteryCheckJob.java  periodic check every ~15 min
+  AlarmReceiver.java    exact-alarm checks at low battery and the delayed test
 res/                    strings (6 languages), icons, locale config
 docs/                   README images
 ```
