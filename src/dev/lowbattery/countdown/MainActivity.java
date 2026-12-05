@@ -188,6 +188,9 @@ public class MainActivity extends Activity {
         return WatchService.humanDuration(this, sec);
     }
 
+    private int lastSeenLevel = -2;
+    private boolean lastSeenPlugged;
+
     private final Runnable refresh = new Runnable() {
         @Override
         public void run() {
@@ -204,6 +207,13 @@ public class MainActivity extends Activity {
                     level = l >= 0 && sc > 0 ? Math.round(l * 100f / sc) : -1;
                     plugged = b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
                 }
+            }
+            // React at once when the battery changes while this screen is open (e.g. 3% reached):
+            // the alarms would also catch it, but only within a few minutes.
+            if (level != lastSeenLevel || plugged != lastSeenPlugged) {
+                lastSeenLevel = level;
+                lastSeenPlugged = plugged;
+                Monitor.check(MainActivity.this, true);
             }
             if (level >= 0) {
                 heroLevel.setText(level + "%");
