@@ -26,6 +26,10 @@ object Monitor {
     private const val TAG = WatchService.TAG
     const val ACTION_CHECK = "dev.lowbattery.countdown.CHECK"
     const val ACTION_DELAYED_TEST = "dev.lowbattery.countdown.DELAYED_TEST"
+    const val ACTION_WAKE = "dev.lowbattery.countdown.WAKE"
+
+    /** Fastest plausible drain on battery (heavy gaming, 5G, max brightness), µA. */
+    private const val WORST_CURRENT_UA = 3_000_000.0
 
     /** Started this much early at most, since the next check could come too late otherwise. */
     const val COUNTDOWN_SLACK_S = 20
@@ -117,15 +121,36 @@ object Monitor {
             scheduleCheck(ctx, 1_000) // retry from an exact-alarm context
             return
         }
-        // low but not yet at the warning level: look again soon, sooner when close to it
+        // low but not yet at the warning level: look again before it can possibly be reached
         val gap = b.level - focusLevel(ctx)
-        scheduleCheck(ctx, countdownCheckDelay(ctx, b, if (gap <= 2) 60_000 else 180_000))
+        scheduleCheck(ctx, countdownCheckDelay(ctx, b, safeDelay(ctx, b.level, gap)))
+    }
+
+    /**
+     * How long the battery surely needs to lose [gap] - 1 percent even at the fastest plausible
+     * drain, so the warning is never missed by more than a percent. At 15% on a 4000 mAh phone
+     * that is ~9 min, near the warning level 1 min (instead of a fixed check every 1-3 min).
+     */
+    private fun safeDelay(ctx: Context, level: Int, gap: Int): Long {
+        val cc = ctx.getSystemService(BatteryManager::class.java)
+            .getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
+        if (cc <= 0 || cc == Long.MIN_VALUE || level <= 0) return if (gap <= 2) 60_000 else 180_000
+        val perPercent = (cc.toDouble() / level).coerceAtMost(200_000.0) // µAh, sane range
+        val seconds = (gap - 1) * perPercent / WORST_CURRENT_UA * 3600
+        return (seconds * 1000).toLong().coerceIn(60_000L, 30 * 60_000L)
     }
 
     fun scheduleCheck(ctx: Context, delayMs: Long) = setAlarm(ctx, ACTION_CHECK, 1, delayMs)
 
     fun cancelCheck(ctx: Context) {
         ctx.getSystemService(AlarmManager::class.java).cancel(pending(ctx, ACTION_CHECK, 1))
+    }
+
+    /** Next wake-up of the running alert service while the screen is off (see WatchService). */
+    fun scheduleWake(ctx: Context, delayMs: Long) = setAlarm(ctx, ACTION_WAKE, 3, delayMs)
+
+    fun cancelWake(ctx: Context) {
+        ctx.getSystemService(AlarmManager::class.java).cancel(pending(ctx, ACTION_WAKE, 3))
     }
 
     /** "Test in 15 s": an exact alarm starts the test, so nothing has to run (or notify) meanwhile. */

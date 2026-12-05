@@ -48,8 +48,9 @@ class WatchService : Service() {
         private set
     @Volatile var mode = MODE_NONE
         private set
-    @Volatile var displaySec = 0.0     // countdown value shown (= deadline - now)
-        private set
+    /** Countdown value shown: computed from the fixed deadline, so nothing has to tick for it. */
+    val displaySec: Double
+        get() = if (mode == MODE_COUNTDOWN) remaining() else 0.0
     @Volatile var countdownTotal = 30.0 // value the countdown started from (progress bar)
         private set
     @Volatile var testMode = false
@@ -75,6 +76,8 @@ class WatchService : Service() {
     private var stopping = false
     private var ticking = false
     private var lastTickSecond = -1
+    private var lastSampleAt = 0L   // elapsedRealtime of the last charge/current reading
+    private lateinit var pm: PowerManager
 
     private fun warnLevel() = prefs.getInt("warnLevel", 3)
     private fun countdownStart() = prefs.getInt("countdownStart", 120)
@@ -84,6 +87,7 @@ class WatchService : Service() {
         instance = this
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
         bm = getSystemService(BatteryManager::class.java)
+        pm = getSystemService(PowerManager::class.java)
         resetDischarge()
         createChannels(this)
         val b = Monitor.read(this)
@@ -91,6 +95,10 @@ class WatchService : Service() {
         plugged = b.plugged
         lastLevel = b.level
         registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        registerReceiver(screenReceiver, IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        })
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -122,8 +130,10 @@ class WatchService : Service() {
         if (mode == MODE_NONE) {
             stopNow()
         } else {
-            startTicking()
             if (!hidden) showAlertScreen()
+            // Second-by-second updates only while someone can see them; with the screen off the
+            // service sleeps between battery broadcasts and a few exact alarms (see scheduleWake).
+            if (pm.isInteractive) startTicking() else scheduleWake()
         }
         return START_NOT_STICKY
     }
@@ -132,8 +142,10 @@ class WatchService : Service() {
         instance = null
         try {
             unregisterReceiver(batteryReceiver)
+            unregisterReceiver(screenReceiver)
         } catch (_: Exception) {
         }
+        Monitor.cancelWake(this)
         h.removeCallbacksAndMessages(null)
         releaseWakeLock()
         super.onDestroy()
@@ -172,13 +184,21 @@ class WatchService : Service() {
             if (!testMode || !wasPlugged) onPluggedIn()
             return
         }
-        if (lvl in 0 until lastLevel && lvl <= 100) {
+        val newPercent = lvl in 0 until lastLevel && lvl <= 100
+        if (newPercent) {
             // record where (charge counter / time) each new percent started
             readSample()
             ccEntry[lvl] = ccNow
             timeEntry[lvl] = SystemClock.elapsedRealtime()
         }
         lastLevel = lvl
+        if (!ticking && mode != MODE_NONE) {
+            // Screen off: these broadcasts arrive anyway (the system sends them on every change),
+            // so use them instead of waking the phone up. Fresh readings also keep the last
+            // sample before a shutdown accurate for the calibration.
+            if (newPercent || SystemClock.elapsedRealtime() - lastSampleAt > 30_000) sample()
+            if (testMode) testTick() else if (evaluate()) scheduleWake()
+        }
     }
 
     private fun onPluggedIn() {
@@ -199,11 +219,19 @@ class WatchService : Service() {
 
     // ------------------------------------------------------------------ ticking
 
+    /** Every second, only while the screen is on (or in the last seconds with vibration/sound). */
     private fun startTicking() {
         if (ticking) return
         ticking = true
-        acquireWakeLock()
+        tick = 0 // the first tick takes a fresh reading
+        Monitor.cancelWake(this)
         h.post(tickRunnable)
+    }
+
+    private fun stopTicking() {
+        ticking = false
+        h.removeCallbacks(tickRunnable)
+        releaseWakeLock()
     }
 
     private val tickRunnable = object : Runnable {
@@ -216,6 +244,81 @@ class WatchService : Service() {
             }
             if (ticking) h.postDelayed(this, 1000)
         }
+    }
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            if (mode == MODE_NONE || stopping) return
+            if (i.action == Intent.ACTION_SCREEN_ON) {
+                startTicking()
+            } else if (feedbackWindow()) {
+                acquireWakeLock((remaining() * 1000).toLong() + 5_000) // finish the last ticks
+            } else {
+                stopTicking()
+                scheduleWake()
+            }
+        }
+    }
+
+    /** Vibration/sound ticks in the last seconds need the CPU awake even with the screen off. */
+    private fun feedbackWindow() = mode == MODE_COUNTDOWN && !hidden && feedbackOn() &&
+        remaining().let { it > 0 && it <= AlertFeedback.LAST_SECONDS + 2 }
+
+    private fun feedbackOn() = AlertFeedback.vibrate(this) || AlertFeedback.sound(this)
+
+    /**
+     * Screen off: the next moment something has to happen, as one exact alarm. Between alarms
+     * nothing runs and the phone can sleep; battery broadcasts cover new percents in between.
+     *  - warning shown, countdown on: shortly before the estimate says the countdown is due;
+     *  - countdown or test: its end (and a few seconds earlier if vibration/sound ticks are on),
+     *    plus an occasional estimate refresh for a real countdown;
+     *  - warning only: nothing at all.
+     */
+    private fun scheduleWake() {
+        if (ticking || stopping || mode == MODE_NONE) return Monitor.cancelWake(this)
+        var next = Long.MAX_VALUE
+        if (mode == MODE_COUNTDOWN) {
+            val rem = (remaining() * 1000).toLong()
+            next = when {
+                testMode -> rem                      // the test ends: remove its notification
+                rem > 0 -> minOf(rem, 5 * 60_000L)   // refresh the estimate now and then
+                else -> 60_000L                      // past the deadline and still alive
+            }
+            val window = (AlertFeedback.LAST_SECONDS + 2) * 1000L
+            if (!hidden && feedbackOn() && rem > window) next = minOf(next, rem - window)
+        } else if (AlertModes.countdown(this)) {
+            next = if (estimateSec >= 0) {
+                val until = (estimateSec - countdownStart() - Monitor.COUNTDOWN_SLACK_S) * 1000
+                (until * 0.5).toLong().coerceIn(30_000L, 10 * 60_000L)
+            } else {
+                10 * 60_000L // no estimate: the countdown starts at 1%, seen by the battery broadcast
+            }
+        }
+        if (next == Long.MAX_VALUE) Monitor.cancelWake(this) else Monitor.scheduleWake(this, max(next, 1_000L))
+    }
+
+    /** The exact alarm from [scheduleWake] fired (screen off). */
+    fun onWake() {
+        if (mode == MODE_NONE || stopping || ticking) return
+        sample()
+        if (testMode) testTick() else if (!evaluate()) return
+        if (stopping) return
+        if (feedbackWindow()) {
+            // last seconds with vibration/sound: tick every second, CPU kept awake just for that
+            acquireWakeLock((AlertFeedback.LAST_SECONDS + 5) * 1000L)
+            startTicking()
+        } else {
+            scheduleWake()
+        }
+    }
+
+    /** One charge/current reading and a new estimate (also saved for the shutdown calibration). */
+    private fun sample() {
+        readSample()
+        lastSampleAt = SystemClock.elapsedRealtime()
+        estimateSec = computeEstimate()
+        saveLastSample()
+        if (mode == MODE_COUNTDOWN && !testMode && estimateSec >= 0) maybeMoveDeadline(estimateSec)
     }
 
     private fun readSample() {
@@ -276,7 +379,6 @@ class WatchService : Service() {
     private fun startCountdown(seconds: Double) {
         mode = MODE_COUNTDOWN
         deadlineWall = System.currentTimeMillis() + Math.round(seconds * 1000)
-        displaySec = seconds
         countdownTotal = max(seconds, 1.0)
         hidden = false
         postAlertNotification()
@@ -297,19 +399,24 @@ class WatchService : Service() {
         tick++
         if (testMode) return testTick()
         if (plugged) return
+        if (tick % 5 == 1) sample()
+        if (!evaluate()) return
+        if (mode == MODE_COUNTDOWN) feedbackTick()
+        // the feedback window was the only reason to tick with the screen off
+        if (!pm.isInteractive && !feedbackWindow()) {
+            stopTicking()
+            scheduleWake()
+        }
+    }
 
+    /** Decisions after a reading. Returns false if the alert was ended. */
+    private fun evaluate(): Boolean {
+        if (plugged) return false
         // The user may switch an alert off while it is showing.
         if ((mode == MODE_WARN && !AlertModes.warn(this)) || (mode == MODE_COUNTDOWN && !AlertModes.countdown(this))) {
             clearAlert()
             stopNow()
-            return
-        }
-
-        if (tick % 5 == 1) {
-            readSample()
-            estimateSec = computeEstimate()
-            saveLastSample()
-            if (mode == MODE_COUNTDOWN && estimateSec >= 0) maybeMoveDeadline(estimateSec)
+            return false
         }
 
         // 1) Warning at the threshold, and again at every percent below it.
@@ -326,11 +433,7 @@ class WatchService : Service() {
         val shouldCount = AlertModes.countdown(this) &&
             ((estimateSec >= 0 && estimateSec <= countdownStart()) || (estimateSec < 0 && level <= 1))
         if (mode != MODE_COUNTDOWN && shouldCount) startCountdown(if (estimateSec >= 0) estimateSec else 30.0)
-
-        if (mode == MODE_COUNTDOWN) {
-            displaySec = remaining()
-            feedbackTick()
-        }
+        return true
     }
 
     /**
@@ -354,7 +457,6 @@ class WatchService : Service() {
     }
 
     private fun testTick() {
-        displaySec = remaining()
         feedbackTick()
         if (displaySec <= 0) {
             testMode = false
@@ -401,9 +503,8 @@ class WatchService : Service() {
     private fun stopNow() {
         if (stopping) return
         stopping = true
-        ticking = false
-        h.removeCallbacks(tickRunnable)
-        releaseWakeLock()
+        stopTicking()
+        Monitor.cancelWake(this)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -414,6 +515,9 @@ class WatchService : Service() {
         clearAlert()
         stopNow()
     }
+
+    /** The alert screen is open: re-post the notification without its full-screen intent. */
+    fun onAlertScreenShown() = postAlertNotification()
 
     /** "Close" on the alert screen: the alert stays in the notification, the screen goes away. */
     fun hide() {
@@ -448,7 +552,10 @@ class WatchService : Service() {
                 .setShowWhen(true)
                 .setWhen(deadlineWall)
         }
-        if (!hidden && AlertModes.screen(this)) b.setFullScreenIntent(pi, true)
+        // The full-screen intent is only the fallback for when the alert screen could not be opened
+        // directly. Once it is open, leave it out: SystemUI would otherwise launch it again (and
+        // turn the display back on) when the user switches the screen off within a few seconds.
+        if (!hidden && AlertModes.screen(this) && AlertActivity.current == null) b.setFullScreenIntent(pi, true)
         if (Build.VERSION.SDK_INT >= 36 && popup) {
             // Android 16+ Live Update (status bar chip): the timer above, or the battery level.
             b.setRequestPromotedOngoing(true)
@@ -477,12 +584,12 @@ class WatchService : Service() {
 
     // ------------------------------------------------------------------ plumbing
 
-    private fun acquireWakeLock() {
-        val lock = wl ?: getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BattCountdown:alert")
+    /** Only for the last seconds with vibration/sound and the screen off; always with a timeout. */
+    private fun acquireWakeLock(timeoutMs: Long) {
+        val lock = wl ?: pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BattCountdown:feedback")
             .apply { setReferenceCounted(false) }
             .also { wl = it }
-        lock.acquire(60 * 60 * 1000L)
+        lock.acquire(timeoutMs)
     }
 
     private fun releaseWakeLock() {

@@ -11,7 +11,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
-import android.view.WindowManager
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -40,7 +39,9 @@ class AlertActivity : Activity() {
         super.onCreate(b)
         setShowWhenLocked(true)
         setTurnScreenOn(true)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // No FLAG_KEEP_SCREEN_ON: the display is the biggest consumer, and keeping it on at 3%
+        // would shorten exactly the time the alert is about. It times out as usual; the alert
+        // stays in the notification and on the lock screen.
         m = M3(this)
         c = AlertColors.current(this, m)
         window.decorView.setBackgroundColor(c.bg)
@@ -132,7 +133,9 @@ class AlertActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        val first = current !== this
         current = this
+        if (first) WatchService.instance?.onAlertScreenShown()
         h.post(refresh)
     }
 
