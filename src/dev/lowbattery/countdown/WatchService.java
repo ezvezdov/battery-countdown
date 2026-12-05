@@ -77,6 +77,9 @@ public class WatchService extends Service {
     private int tick = 0;
     private boolean ticking = false;
     private boolean delayedTestPending = false;
+    // False until the first start command is handled: a test/hide command must not be lost because
+    // onCreate's first battery reading already decided the service isn't needed (Android <= 12).
+    private boolean commandHandled = false;
 
     /**
      * Android 12 and older can't hide a foreground service's notification, so there the service
@@ -149,6 +152,8 @@ public class WatchService extends Service {
             h.postDelayed(this::startTest, 15_000);
         }
         else if (ACTION_HIDE.equals(a)) hide();
+        commandHandled = true;
+        maybeStop();
         return START_STICKY;
     }
 
@@ -211,7 +216,7 @@ public class WatchService extends Service {
 
     /** Android <= 12: stop (and drop the notification) once nothing needs the service. */
     private void maybeStop() {
-        if (!onDemand() || testMode || delayedTestPending || mode != MODE_NONE) return;
+        if (!onDemand() || !commandHandled || testMode || delayedTestPending || mode != MODE_NONE) return;
         boolean armed = !plugged && level >= 0 && level <= activeLevel(this);
         if (armed) return;
         stopForeground(true);
