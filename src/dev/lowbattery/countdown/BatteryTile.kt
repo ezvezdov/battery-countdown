@@ -32,11 +32,9 @@ class BatteryTile : TileService() {
     companion object {
         const val PREF_PAUSED = "alertsPaused"
 
-        @JvmStatic
         fun paused(c: Context) = Monitor.prefs(c).getBoolean(PREF_PAUSED, false)
 
         /** Pause or resume all low-battery alerts; also stops an alert that is showing right now. */
-        @JvmStatic
         fun setPaused(c: Context, paused: Boolean) {
             Monitor.prefs(c).edit().putBoolean(PREF_PAUSED, paused).apply()
             if (paused) WatchService.instance?.stopForPause()

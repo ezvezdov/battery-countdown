@@ -24,18 +24,16 @@ object AlertFeedback {
         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
 
-    @JvmStatic fun vibrate(c: Context) = Monitor.prefs(c).getBoolean(PREF_VIBRATE, false)
-    @JvmStatic fun sound(c: Context) = Monitor.prefs(c).getBoolean(PREF_SOUND, false)
+    fun vibrate(c: Context) = Monitor.prefs(c).getBoolean(PREF_VIBRATE, false)
+    fun sound(c: Context) = Monitor.prefs(c).getBoolean(PREF_SOUND, false)
 
     /** The warning or the countdown just appeared. */
-    @JvmStatic
     fun alertStarted(c: Context) {
         if (vibrate(c)) vib(c, VibrationEffect.createWaveform(longArrayOf(0, 500, 250, 500), -1))
         if (sound(c)) beep(ToneGenerator.TONE_PROP_BEEP2, 400)
     }
 
     /** Called once per second of the countdown with the seconds left. */
-    @JvmStatic
     fun tick(c: Context, secondsLeft: Int) {
         if (secondsLeft <= 0 || secondsLeft > LAST_SECONDS) return
         if (vibrate(c)) vib(c, VibrationEffect.createOneShot(120, VibrationEffect.DEFAULT_AMPLITUDE))
@@ -43,7 +41,6 @@ object AlertFeedback {
     }
 
     /** The alert was closed or the charger plugged in. */
-    @JvmStatic
     fun stop(c: Context) {
         try {
             c.getSystemService(Vibrator::class.java)?.cancel()

@@ -22,7 +22,6 @@ class BatteryCheckJob : JobService() {
     companion object {
         private const val JOB_ID = 1
 
-        @JvmStatic
         fun schedule(ctx: Context) {
             val js = ctx.getSystemService(JobScheduler::class.java)
             if (js.getPendingJob(JOB_ID) != null) return

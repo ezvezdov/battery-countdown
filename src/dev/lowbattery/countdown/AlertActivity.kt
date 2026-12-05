@@ -177,6 +177,6 @@ class AlertActivity : Activity() {
     }
 
     companion object {
-        @JvmField @Volatile var current: AlertActivity? = null
+        @Volatile var current: AlertActivity? = null
     }
 }

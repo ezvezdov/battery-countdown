@@ -8,32 +8,29 @@ import android.graphics.Color
  * background, text on it, the progress track, and the M3 filled "Close" button.
  */
 class AlertColors private constructor(
-    @JvmField val bg: Int,
-    @JvmField val onBg: Int,
-    @JvmField val container: Int,
-    @JvmField val onContainer: Int,
+    val bg: Int,
+    val onBg: Int,
+    val container: Int,
+    val onContainer: Int,
 ) {
     private val rgb = onBg and 0x00FFFFFF
-    @JvmField val onBgVariant = 0xD9000000.toInt() or rgb // 85%
-    @JvmField val track = 0x40000000 or rgb                // 25%
-    @JvmField val subtle = 0x26000000 or rgb               // 15%, icon circle
-    @JvmField val outline = 0x99000000.toInt() or rgb      // 60%, "Test" chip
+    val onBgVariant = 0xD9000000.toInt() or rgb // 85%
+    val track = 0x40000000 or rgb                // 25%
+    val subtle = 0x26000000 or rgb               // 15%, icon circle
+    val outline = 0x99000000.toInt() or rgb      // 60%, "Test" chip
     /** True when the background is light, so system bar icons must be dark. */
-    @JvmField val lightBg = luminance(bg) > 0.5
+    val lightBg = luminance(bg) > 0.5
 
     companion object {
         const val PREF = "alertColor"
         const val DEFAULT = "red"
-        @JvmField val KEYS = arrayOf("red", "orange", "yellow", "accent")
+        val KEYS = arrayOf("red", "orange", "yellow", "accent")
 
-        @JvmStatic
         fun key(c: Context): String =
             c.getSharedPreferences(WatchService.PREFS, Context.MODE_PRIVATE).getString(PREF, DEFAULT) ?: DEFAULT
 
-        @JvmStatic
         fun current(c: Context, m: M3) = of(key(c), m)
 
-        @JvmStatic
         fun of(key: String, m: M3) = when (key) {
             // M3 orange tones: 35 / 100, container 90 / 10
             "orange" -> AlertColors(0xFFA33E00.toInt(), Color.WHITE, 0xFFFFDBCB.toInt(), 0xFF351000.toInt())

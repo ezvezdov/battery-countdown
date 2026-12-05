@@ -39,27 +39,27 @@ import kotlin.math.roundToInt
  * Tiny Material 3 toolkit without AndroidX: dynamic (wallpaper) color roles,
  * the M3 type scale in Google Sans, and M3 shaped components (buttons, cards, fields, progress).
  */
-class M3(@JvmField val c: Context) {
-    @JvmField val density: Float = c.resources.displayMetrics.density
-    @JvmField val dark: Boolean = (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+class M3(val c: Context) {
+    val density: Float = c.resources.displayMetrics.density
+    val dark: Boolean = (c.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
 
-    @JvmField var primary = 0
-    @JvmField var onPrimary = 0
-    @JvmField var primaryContainer = 0
-    @JvmField var onPrimaryContainer = 0
-    @JvmField var secondaryContainer = 0
-    @JvmField var onSecondaryContainer = 0
-    @JvmField var surface = 0
-    @JvmField var surfaceContainerLow = 0
-    @JvmField var surfaceContainer = 0
-    @JvmField var surfaceContainerHigh = 0
-    @JvmField var surfaceContainerHighest = 0
-    @JvmField var onSurface = 0
-    @JvmField var onSurfaceVariant = 0
-    @JvmField var outline = 0
-    @JvmField var outlineVariant = 0
-    @JvmField var error = 0
+    var primary = 0
+    var onPrimary = 0
+    var primaryContainer = 0
+    var onPrimaryContainer = 0
+    var secondaryContainer = 0
+    var onSecondaryContainer = 0
+    var surface = 0
+    var surfaceContainerLow = 0
+    var surfaceContainer = 0
+    var surfaceContainerHigh = 0
+    var surfaceContainerHighest = 0
+    var onSurface = 0
+    var onSurfaceVariant = 0
+    var outline = 0
+    var outlineVariant = 0
+    var error = 0
 
     init {
         when {
@@ -346,7 +346,7 @@ class M3(@JvmField val c: Context) {
     }
 
     /** M3 linear progress indicator (rounded track, gap between active and track, stop dot). */
-    class Progress(c: Context, @JvmField var active: Int, @JvmField var track: Int, private val h: Float) : View(c) {
+    class Progress(c: Context, var active: Int, var track: Int, private val h: Float) : View(c) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private val gap = h
         private var value = 0f
@@ -505,17 +505,13 @@ class M3(@JvmField val c: Context) {
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
-        @JvmStatic
         fun font(family: String, weight: Int): Typeface =
             Typeface.create(Typeface.create(family, Typeface.NORMAL), weight, false)
 
-        @JvmStatic
         fun lp(w: Int, h: Int, topMargin: Int) = LinearLayout.LayoutParams(w, h).apply { this.topMargin = topMargin }
 
-        @JvmStatic
         fun space(c: Context, heightPx: Int) = View(c).apply { layoutParams = LinearLayout.LayoutParams(1, heightPx) }
 
-        @JvmStatic
         fun center(t: TextView) {
             t.gravity = Gravity.CENTER_HORIZONTAL
         }

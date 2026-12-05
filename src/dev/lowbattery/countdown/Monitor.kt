@@ -30,9 +30,8 @@ object Monitor {
     /** Started this much early at most, since the next check could come too late otherwise. */
     const val COUNTDOWN_SLACK_S = 20
 
-    class Battery(@JvmField val level: Int, @JvmField val plugged: Boolean)
+    class Battery(val level: Int, val plugged: Boolean)
 
-    @JvmStatic
     fun read(ctx: Context): Battery {
         val b = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             ?: return Battery(-1, true)
@@ -42,7 +41,6 @@ object Monitor {
         return Battery(lvl, b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0)
     }
 
-    @JvmStatic
     fun prefs(ctx: Context): SharedPreferences =
         ctx.getSharedPreferences(WatchService.PREFS, Context.MODE_PRIVATE)
 
@@ -107,7 +105,6 @@ object Monitor {
      * @param mayStartService false from a JobService: Android 12+ forbids starting a foreground
      *        service from a regular job, so an immediate exact alarm does it instead.
      */
-    @JvmStatic
     fun check(ctx: Context, mayStartService: Boolean) {
         BatteryCheckJob.schedule(ctx)
         if (!AlertModes.anyEnabled(ctx)) return cancelCheck(ctx) // all alerts switched off
@@ -127,13 +124,11 @@ object Monitor {
 
     fun scheduleCheck(ctx: Context, delayMs: Long) = setAlarm(ctx, ACTION_CHECK, 1, delayMs)
 
-    @JvmStatic
     fun cancelCheck(ctx: Context) {
         ctx.getSystemService(AlarmManager::class.java).cancel(pending(ctx, ACTION_CHECK, 1))
     }
 
     /** "Test in 15 s": an exact alarm starts the test, so nothing has to run (or notify) meanwhile. */
-    @JvmStatic
     fun scheduleDelayedTest(ctx: Context, delayMs: Long) = setAlarm(ctx, ACTION_DELAYED_TEST, 2, delayMs)
 
     private fun pending(ctx: Context, action: String, code: Int): PendingIntent {
