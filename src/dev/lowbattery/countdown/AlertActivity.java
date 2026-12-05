@@ -27,12 +27,7 @@ public class AlertActivity extends Activity {
     static volatile AlertActivity current;
 
     // Red "error" scheme built around the background the user liked.
-    static final int BG = Color.rgb(150, 0, 0);
-    static final int ON_BG = Color.WHITE;
-    static final int ON_BG_VARIANT = 0xD9FFFFFF;     // 85% white
-    static final int CONTAINER = 0xFFFFDAD6;         // M3 error container (tone 90)
-    static final int ON_CONTAINER = 0xFF410002;      // M3 on-error-container (tone 10)
-    static final int TRACK = 0x40FFFFFF;             // 25% white
+    private AlertColors c; // chosen in Settings: red / orange / yellow / accent
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private M3 m;
@@ -46,14 +41,21 @@ public class AlertActivity extends Activity {
         setShowWhenLocked(true);
         setTurnScreenOn(true);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        getWindow().getDecorView().setBackgroundColor(BG);
+        m = new M3(this);
+        c = AlertColors.current(this, m);
+        getWindow().getDecorView().setBackgroundColor(c.bg);
         getWindow().setDecorFitsSystemWindows(false); // edge-to-edge on Android < 15 too (insets padding)
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarContrastEnforced(false); // no dark band behind 3-button nav
-        m = new M3(this);
 
         FrameLayout frame = new FrameLayout(this);
-        frame.setBackgroundColor(BG);
+        frame.setBackgroundColor(c.bg);
+        // dark status/navigation bar icons on light backgrounds (yellow, light accent)
+        int appearance = c.lightBg ? android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0;
+        getWindow().getInsetsController().setSystemBarsAppearance(appearance,
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
         int side = m.dp(32);
         frame.setOnApplyWindowInsetsListener((v, insets) -> {
             android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars());
@@ -68,33 +70,33 @@ public class AlertActivity extends Activity {
 
         // icon inside a tonal circle
         FrameLayout iconBox = new FrameLayout(this);
-        iconBox.setBackground(m.shape(0x26FFFFFF, 100));
-        icon = new M3.BatteryIcon(this, ON_BG);
+        iconBox.setBackground(m.shape(c.subtle, 100));
+        icon = new M3.BatteryIcon(this, c.onBg);
         iconBox.addView(icon, new FrameLayout.LayoutParams(m.dp(56), m.dp(56), Gravity.CENTER));
         col.addView(iconBox, new LinearLayout.LayoutParams(m.dp(96), m.dp(96)));
 
-        chip = m.labelLarge(getString(R.string.alert_test), ON_BG);
+        chip = m.labelLarge(getString(R.string.alert_test), c.onBg);
         GradientDrawable chipBg = new GradientDrawable();
         chipBg.setCornerRadius(m.dp(8));
-        chipBg.setStroke(m.dp(1), 0x99FFFFFF);
+        chipBg.setStroke(m.dp(1), c.outline);
         chip.setBackground(chipBg);
         chip.setPadding(m.dp(16), m.dp(8), m.dp(16), m.dp(8));
         col.addView(chip, lp(WRAP, WRAP, m.dp(20)));
 
-        title = m.text("", 28, "google-sans", 400, ON_BG);
+        title = m.text("", 28, "google-sans", 400, c.onBg);
         M3.center(title);
         title.setLineSpacing(0, 1.15f);
         col.addView(title, lp(MATCH, WRAP, m.dp(24)));
 
-        big = m.text("", 112, "google-sans", 500, ON_BG);
+        big = m.text("", 112, "google-sans", 500, c.onBg);
         big.setFontFeatureSettings("tnum");
         M3.center(big);
         col.addView(big, lp(MATCH, WRAP, m.dp(12)));
 
-        bar = new M3.Progress(this, ON_BG, TRACK, m.dp(8));
+        bar = new M3.Progress(this, c.onBg, c.track, m.dp(8));
         col.addView(bar, lp(MATCH, WRAP, m.dp(24)));
 
-        sub = m.bodyLarge("", ON_BG_VARIANT);
+        sub = m.bodyLarge("", c.onBgVariant);
         sub.setTextSize(18);
         M3.center(sub);
         col.addView(sub, lp(MATCH, WRAP, m.dp(28)));
@@ -107,11 +109,11 @@ public class AlertActivity extends Activity {
         close.setAllCaps(false);
         close.setTextSize(16);
         close.setTypeface(M3.font("google-sans-text", 500));
-        close.setTextColor(ON_CONTAINER);
+        close.setTextColor(c.onContainer);
         close.setStateListAnimator(null);
         close.setMinHeight(m.dp(56));
         close.setMinimumHeight(m.dp(56));
-        close.setBackground(m.ripple(m.shape(CONTAINER, 100), ON_CONTAINER, 100));
+        close.setBackground(m.ripple(m.shape(c.container, 100), c.onContainer, 100));
         close.setOnClickListener(v -> {
             WatchService s = WatchService.instance;
             if (s != null) s.hide(); else finish();
