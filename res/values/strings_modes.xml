@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/alert-modes: what to alert about and how -->
+<resources>
+    <string name="delivery_title">How to alert</string>
+    <string name="delivery_notification">Notification</string>
+    <string name="delivery_screen">Full screen</string>
+    <string name="delivery_both">Both</string>
+    <string name="delivery_desc_notification">Only a notification, no full-screen alert</string>
+    <string name="delivery_desc_screen">Only the full-screen alert; its notification stays minimized</string>
+    <string name="delivery_desc_both">A notification and the full-screen alert</string>
+    <string name="warn_off_desc">Off: no warning when the battery is low</string>
+    <string name="countdown_off_desc">Off: no countdown before shutdown</string>
+    <string name="hero_countdown_only">Monitoring is on. The countdown starts %s before shutdown.</string>
+    <string name="hero_all_off">All alerts are off. Turn them on in Settings.</string>
+    <string name="channel_alert_quiet">Shutting down soon (minimized)</string>
+</resources>

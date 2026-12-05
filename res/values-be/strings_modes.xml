@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature/alert-modes: what to alert about and how -->
+<resources>
+    <string name="delivery_title">Як папярэджваць</string>
+    <string name="delivery_notification">Апавяшчэнне</string>
+    <string name="delivery_screen">Увесь экран</string>
+    <string name="delivery_both">Абодва</string>
+    <string name="delivery_desc_notification">Толькі апавяшчэнне, без поўнаэкраннага акна</string>
+    <string name="delivery_desc_screen">Толькі поўнаэкраннае акно; яго апавяшчэнне згорнута</string>
+    <string name="delivery_desc_both">Апавяшчэнне і поўнаэкраннае акно</string>
+    <string name="warn_off_desc">Выключана: без папярэджання пры нізкім зарадзе</string>
+    <string name="countdown_off_desc">Выключана: без адліку перад выключэннем</string>
+    <string name="hero_countdown_only">Сачэнне працуе. Адлік пачнецца за %s да выключэння.</string>
+    <string name="hero_all_off">Усе папярэджанні выключаны. Уключы іх у наладах.</string>
+    <string name="channel_alert_quiet">Хутка выключыцца (згорнута)</string>
+</resources>
