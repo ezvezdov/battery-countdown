@@ -33,6 +33,8 @@ turning the display on by itself.
 - **Full-screen warning** when the battery reaches a chosen level (3% by default), repeated for every percent below it.
 - **Wakes the screen and shows over the lock screen**, so you see it even if the phone was lying idle.
 - **Disappears by itself** as soon as you plug in the charger.
+- **Live Update in the status bar** on Android 16+: a chip with the ticking countdown (or the battery level) next to the clock.
+- **Alert color of your choice**: red, orange, yellow or your wallpaper's accent color.
 - **Silent by design** — no sounds or vibration, just the screen.
 - **No permanent notification** — the background service runs without cluttering the shade or the status bar.
 - **Time-to-shutdown estimate** from the real charge and discharge current, which **learns your phone's actual shutdown point** after the first time it dies at 1%.
